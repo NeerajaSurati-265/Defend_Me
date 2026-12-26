@@ -73,3 +73,18 @@ Not used: an ORM (the SQL is small), a chart library (one simple line chart), a 
 - **"Improve first" always lists gaps before partly clear answers**, whatever order the AI used.
 - **PDF comes from the browser's print dialog.** No PDF library is needed.
 - **Token use is shown at the bottom of each report**, from the usage log.
+
+## M5
+
+- **Only the verdict "Gap" opens a gap.** "Partly clear" neither opens nor clears one.
+- **A miss resets the count of clear answers.** So "fixed" means 2 clear answers with no miss in between. Missing a fixed gap opens it again.
+- **"Keeps coming back"** means missed in at least 2 different interviews.
+- **At most 3 gaps and 2 resume questions per interview**, so at least 2 of the 7 project questions are always new code questions.
+- **A walkthrough gap is not asked twice.** That question already opens every interview, so its clear answers count towards the fix.
+- **When code moves, a gap follows it** by searching for the same lines in the new commit. If the code was deleted, the gap stays open but is not asked.
+- **Unsupported resume lines get no question**, because every project question must point to real code. They go straight to "Resume lines at risk". The wording is "not found in the files that were read", because the app does not read every file.
+- **Question of the day:** an open gap, but never the same question two days running. Unreviewed general questions are shown with a "not reviewed yet" label so the home page works from the start; reviewed ones come first.
+- **The day comes from the browser**, because the server may be in another time zone.
+- **My Growth uses finished interviews only.** Gaps belong to the project, so they are the same for every role and level.
+- **"Furthest behind"** sorts by the share of unclear answers in the latest interview, but only counts are shown.
+- **Sample data** is made by running the real code with the fake AI, so it always matches the current screens.

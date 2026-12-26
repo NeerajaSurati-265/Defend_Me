@@ -12,3 +12,9 @@
 - [ ] Open https://console.groq.com/settings/limits and compare with the four `LLM_..._PER_...` lines in `.env`. Change them if yours differ.
 - [ ] Restart the app. The "Fake AI mode" banner disappears. Real history starts empty, in its own database.
 - [ ] Never paste the key into code, a commit or a screenshot. If it leaks, delete it on the same page and make a new one.
+
+## Review the 60 general questions
+
+- [ ] Open `backend/app/data/general_questions.json`. The questions are drafts written by an AI.
+- [ ] For each one, check that the question is useful and the explanation is right. Edit or replace weak ones, and keep the `id`.
+- [ ] Change `"reviewed": false` to `"reviewed": true` only for questions you have checked yourself.

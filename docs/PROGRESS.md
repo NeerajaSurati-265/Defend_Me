@@ -43,10 +43,13 @@ How to check: `cd backend && uv run pytest`, `cd frontend && npm test && npm run
 - [x] Counts are saved even when the AI limit is reached; explanations can be written later
 - [x] Report, history and print view, checked in a browser and as a PDF
 
-## M5: Memory
+## M5: Memory (done)
 
-- [ ] Gaps, resume bullets, question of the day, 60 draft questions
-- [ ] Home page, My Growth
+- [x] Gaps saved, reworded, fixed after 2 clear answers in different interviews, reopened when missed
+- [x] Resume lines checked against the code, risky lines in the report
+- [x] Question of the day; 60 draft questions marked "not reviewed"
+- [x] Home page and My Growth, with first and latest walkthrough side by side
+- [x] Labelled sample data (`SAMPLE_DATA=1`) in its own database, used to check the screens
 
 ## M6: Communication
 

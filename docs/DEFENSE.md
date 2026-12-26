@@ -87,3 +87,21 @@ The main design decisions for each milestone, the alternatives, and 3 interview 
 3. Someone asks for a score out of 100. What would you say, and why?
 
 *My answers:*
+
+## M5: Memory
+
+**Decisions**
+
+1. Plain rules decide when a gap opens, resets and is fixed. *Alternative:* ask the AI whether I have improved.
+2. Save an event for every change to a gap. *Alternative:* keep only the current state.
+3. My Growth calculates from saved answers each time. *Alternative:* save totals after each interview.
+4. Find the code behind a resume line by matching rare words, then let the AI judge that piece. *Alternative:* send the whole project, or use embeddings.
+5. Refuse to show a trend before 3 interviews. *Alternative:* show an arrow after 2.
+
+**Questions**
+
+1. Why does a gap need 2 clear answers in different interviews, and not 2 in the same one?
+2. Your resume check says "not found", but the code is there. How can that happen?
+3. What could make My Growth look better than your real progress?
+
+*My answers:*
