@@ -74,5 +74,41 @@ export interface Session {
   error: string | null;
   retry_at: string | null;
   created_at: string;
-  questions: { id: number; position: number; kind: string; text: string }[];
+  total: number;
+  verdicts: Verdict[];
+  current: {
+    id: number;
+    position: number;
+    kind: string;
+    text: string;
+    answer_text: string | null;
+    answer_status: string | null;
+  } | null;
+}
+
+export type Verdict = "Clear" | "Partly clear" | "Gap";
+
+export interface CodeSource {
+  type: "code";
+  path: string;
+  start: number;
+  end: number;
+  url: string;
+  snippet: string;
+}
+
+export interface Answer {
+  question_id: number;
+  position: number;
+  kind: string;
+  question: string;
+  area: string;
+  text: string;
+  status: "pending" | "judging" | "judged";
+  verdict: Verdict | null;
+  reason: string | null;
+  recommended_answer: string | null;
+  source: CodeSource | null;
+  error: string | null;
+  retry_at: string | null;
 }

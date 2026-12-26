@@ -37,7 +37,7 @@ export function Shell() {
         <Link to="/" className="wordmark">
           Defend It
         </Link>
-        <nav aria-label="Main">
+        <nav aria-label="Main" hidden={pathname.startsWith("/interviews/")}>
           <ul>
             <li>
               <NavLink to="/" end>

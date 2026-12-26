@@ -17,6 +17,8 @@ def code_source(
     if not 1 <= start <= end <= len(lines):
         return None
     end = min(end, start + MAX_SOURCE_LINES - 1)
+    while end > start and not lines[end - 1].strip():  # no blank lines at the end
+        end -= 1
     snippet = "\n".join(lines[start - 1 : end])
     if not snippet.strip():
         return None
