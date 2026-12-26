@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
-import type { Project } from "../api";
+import type { HistoryItem, Project } from "../api";
 import { FileMap } from "../components/FileMap";
+import { HistoryList } from "../components/HistoryList";
 import { InterviewForm } from "../components/InterviewForm";
 import { Section } from "../components/Section";
 import { Problem, Working } from "../components/States";
@@ -9,6 +10,7 @@ import { useLoad } from "../components/useLoad";
 export function ProjectPage() {
   const { id } = useParams();
   const { data: project, error, reload } = useLoad<Project>(`/projects/${id}`);
+  const { data: history } = useLoad<HistoryItem[]>(`/history?project_id=${id}`);
   if (error) return <Problem message={error} onRetry={reload} />;
   if (!project) return <Working>Loading the project</Working>;
   return (
@@ -26,6 +28,11 @@ export function ProjectPage() {
       <Section title="New interview">
         <InterviewForm projectId={project.id} />
       </Section>
+      {history && history.length > 0 && (
+        <Section title="Interviews">
+          <HistoryList items={history} showProject={false} />
+        </Section>
+      )}
       <Section title="Files">
         <FileMap map={project.file_map} />
       </Section>

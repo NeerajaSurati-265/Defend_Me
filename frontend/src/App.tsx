@@ -1,9 +1,11 @@
 import { Route, Routes } from "react-router";
 import { Shell } from "./components/Shell";
+import { History } from "./pages/History";
 import { Home } from "./pages/Home";
 import { Interview } from "./pages/Interview";
 import { NewProject } from "./pages/NewProject";
 import { ProjectPage } from "./pages/ProjectPage";
+import { ReportPage } from "./pages/ReportPage";
 
 export function App() {
   return (
@@ -13,6 +15,8 @@ export function App() {
         <Route path="new" element={<NewProject />} />
         <Route path="projects/:id" element={<ProjectPage />} />
         <Route path="interviews/:id" element={<Interview />} />
+        <Route path="reports/:id" element={<ReportPage />} />
+        <Route path="history" element={<History />} />
         <Route
           path="*"
           element={

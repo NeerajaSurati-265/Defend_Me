@@ -112,3 +112,51 @@ export interface Answer {
   error: string | null;
   retry_at: string | null;
 }
+
+export interface Tally {
+  clear: number;
+  partly: number;
+  gap: number;
+  total: number;
+}
+
+export interface Report {
+  session_id: number;
+  project_id: number;
+  project_name: string;
+  role: Role;
+  level: Level;
+  session_status: string;
+  completed_at: string | null;
+  status: "none" | "counted" | "writing" | "done";
+  counts: { all: Tally; areas: (Tally & { area: string })[] } | null;
+  content: {
+    summary: string;
+    did_well: { position: number; quote: string; point: string }[];
+    improve: {
+      position: number;
+      what_went_wrong: string;
+      why_it_matters: string;
+      practice_question: string;
+    }[];
+    next_step: string;
+  } | null;
+  answers: Answer[];
+  tokens_used: number;
+  error: string | null;
+  retry_at: string | null;
+}
+
+export interface HistoryItem {
+  id: number;
+  project_id: number;
+  project_name: string;
+  role: Role;
+  level: Level;
+  status: Session["status"];
+  created_at: string;
+  answered: number;
+  clear: number;
+  partly: number;
+  gap: number;
+}

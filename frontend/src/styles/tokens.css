@@ -74,3 +74,22 @@
     --speed: 0ms;
   }
 }
+
+/* A PDF is always light, whatever the screen theme is. */
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    --ground: #ffffff;
+    --surface: #ffffff;
+    --sunken: #f1f4f4;
+    --line: #c9d2d2;
+    --line-strong: #7b8a8a;
+    --ink: #101a1b;
+    --ink-soft: #465557;
+    --accent: #0e5566;
+    --accent-wash: #eef4f5;
+    --clear: #0f8f7a;
+    --partly: #c07a00;
+    --gap: #a82a3c;
+  }
+}

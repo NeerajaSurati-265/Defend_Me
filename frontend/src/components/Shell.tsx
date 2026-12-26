@@ -47,6 +47,9 @@ export function Shell() {
             <li>
               <NavLink to="/new">Interview</NavLink>
             </li>
+            <li>
+              <NavLink to="/history">History</NavLink>
+            </li>
           </ul>
         </nav>
         <button

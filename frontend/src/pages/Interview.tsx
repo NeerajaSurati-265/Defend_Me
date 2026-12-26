@@ -192,8 +192,8 @@ function Questions({ session, reload }: { session: Session; reload: () => void }
 
 function Finished({ session }: { session: Session }) {
   return (
-    <Link to={`/projects/${session.project_id}`} className="button">
-      Back to the project
+    <Link to={`/reports/${session.id}`} className="button">
+      See your report
     </Link>
   );
 }
