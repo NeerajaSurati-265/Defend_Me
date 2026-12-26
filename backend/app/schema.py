@@ -92,4 +92,14 @@ MIGRATIONS: list[list[str]] = [
             question TEXT NOT NULL
         )""",
     ],
+    [
+        """CREATE TABLE reports (
+            id INTEGER PRIMARY KEY,
+            session_id INTEGER NOT NULL UNIQUE REFERENCES sessions(id) ON DELETE CASCADE,
+            status TEXT NOT NULL,
+            counts TEXT NOT NULL,
+            content TEXT,
+            created_at TEXT NOT NULL
+        )""",
+    ],
 ]

@@ -77,3 +77,22 @@ class FakeProvider:
             "recommended_answer": f"This is a fake recommended answer. You began with: {first}. "
             f"A full answer would also cover this: {facts['points'][-1].lower()}.",
         }
+
+    def _report(self, facts: dict) -> dict:
+        answers = facts["answers"]
+        weak = [a for a in answers if a["verdict"] != "Clear"]
+        return {
+            "summary": "This is a fake summary for testing the report screen. The counts below are real counts of fake "
+            "verdicts.",
+            "did_well": [
+                {"question_number": a["position"], "quote": " ".join(a["text"].split()[:9]), "point": "Fake praise: you gave a full answer."}
+                for a in answers if a["verdict"] == "Clear"
+            ][:3],
+            "improve": [
+                {"question_number": a["position"], "what_went_wrong": "Fake note: this answer was too short.",
+                 "why_it_matters": "Interviewers look for reasons, not only facts.",
+                 "practice_question": f"Explain this again in more detail: {a['question']}"}
+                for a in weak
+            ][:3],
+            "next_step": "Fake task: pick one question from this report and answer it aloud.",
+        }  # fmt: skip

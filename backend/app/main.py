@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import projects, sessions
+from .api import projects, reports, sessions
 from .config import Limits, Settings, load_settings
 from .db import Database
 from .errors import UserError
@@ -15,6 +15,7 @@ from .llm.client import LLMClient
 from .llm.fake import FakeProvider
 from .llm.limits import RateLimiter
 from .llm.openai_compat import OpenAICompatibleProvider
+from .report.service import ReportService
 from .repo.fetch import Fetcher, fetch_repo
 from .repo.service import ProjectService
 
@@ -37,6 +38,7 @@ def create_app(
     app.state.projects = ProjectService(db, fetch)
     app.state.sessions = SessionService(db, llm, app.state.projects)
     app.state.answers = AnswerService(db, llm)
+    app.state.reports = ReportService(db, llm, app.state.sessions)
 
     @app.exception_handler(UserError)
     def show_user_error(request: Request, error: UserError) -> JSONResponse:
@@ -47,8 +49,8 @@ def create_app(
         db.one("SELECT 1 AS ok")
         return {"status": "ok", "mode": settings.mode}
 
-    app.include_router(projects.router)
-    app.include_router(sessions.router)
+    for module in (projects, sessions, reports):
+        app.include_router(module.router)
 
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "DELETE"], include_in_schema=False)
     def unknown_api(path: str) -> JSONResponse:
