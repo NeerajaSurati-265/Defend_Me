@@ -130,4 +130,23 @@ MIGRATIONS: list[list[str]] = [
         "ALTER TABLE questions ADD COLUMN gap_id INTEGER REFERENCES gaps(id)",
         "ALTER TABLE sessions ADD COLUMN resume_checks TEXT NOT NULL DEFAULT '[]'",
     ],
+    [
+        """CREATE TABLE daily_questions (
+            owner_id TEXT NOT NULL REFERENCES owners(id),
+            date TEXT NOT NULL,
+            role TEXT NOT NULL,
+            question TEXT NOT NULL,
+            answer_text TEXT,
+            created_at TEXT NOT NULL,
+            answered_at TEXT,
+            PRIMARY KEY (owner_id, date)
+        )""",
+        """CREATE TABLE growth_targets (
+            project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            role TEXT NOT NULL,
+            level TEXT NOT NULL,
+            target INTEGER NOT NULL,
+            PRIMARY KEY (project_id, role, level)
+        )""",
+    ],
 ]

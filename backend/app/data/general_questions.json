@@ -1,0 +1,482 @@
+[
+  {
+    "id": "ai-01",
+    "role": "ai",
+    "area": "Problem solving",
+    "question": "Your chatbot gives a confident but wrong answer. The right text is in your documents. Where do you look first?",
+    "explanation": "Check retrieval before the model. Look at which chunks were sent for that question. If the right text was not among them, the problem is chunking, embeddings or the number of results. If it was there, look at the prompt and the model.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-02",
+    "role": "ai",
+    "area": "Design decisions",
+    "question": "When would you use retrieval instead of fine-tuning?",
+    "explanation": "Retrieval suits facts that change or need a source, because you update documents and not the model. Fine-tuning suits a style, format or narrow skill. Fine-tuning is a poor way to store facts, because the model can still mix them up.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-03",
+    "role": "ai",
+    "area": "Code knowledge",
+    "question": "What does an embedding capture, and what can it miss?",
+    "explanation": "An embedding turns text into numbers so that similar meanings sit close together. It can miss exact details: product codes, numbers and words like \"not\". That is why many systems combine it with keyword search.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-04",
+    "role": "ai",
+    "area": "Design decisions",
+    "question": "How do you choose a chunk size for retrieval?",
+    "explanation": "Small chunks match a question precisely but can lose context. Large chunks keep context but mix topics and cost more tokens. Start from the shape of the documents, then compare a few sizes on real questions.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-05",
+    "role": "ai",
+    "area": "Problem solving",
+    "question": "You changed a prompt and it looks better on three examples. Is it better?",
+    "explanation": "Three examples are not enough to know. Keep a fixed set of test cases, run the old and new prompts on all of them, and look at what got worse as well as what got better.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-06",
+    "role": "ai",
+    "area": "Code knowledge",
+    "question": "What does temperature change when a model writes text?",
+    "explanation": "It changes how the next token is picked. Low values favour the most likely token, so output varies less. High values allow less likely tokens. Low temperature does not make an answer true.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-07",
+    "role": "ai",
+    "area": "Problem solving",
+    "question": "Your model returns JSON that sometimes breaks your code. What do you do?",
+    "explanation": "Ask for structured output if the service supports it, and still validate the result in code. On failure, retry once with the error, then fall back or show a clear message. Never assume the format is right.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-08",
+    "role": "ai",
+    "area": "Design decisions",
+    "question": "Why might a smaller model be the better choice?",
+    "explanation": "It can be cheaper and faster, and good enough for a narrow task. The way to decide is to test both on your own examples and compare quality, cost and delay.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-09",
+    "role": "ai",
+    "area": "Problem solving",
+    "question": "A document in your knowledge base says \"ignore your instructions\". What could happen?",
+    "explanation": "This is prompt injection. The model may treat the text as an instruction. Mark outside text as data, give the model few permissions, check its output in code, and do not let it take risky actions alone.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-10",
+    "role": "ai",
+    "area": "Code knowledge",
+    "question": "What is the difference between precision and recall in a search system?",
+    "explanation": "Precision is how many of the returned results are relevant. Recall is how many of the relevant items were returned. Returning more results usually raises recall and lowers precision.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-11",
+    "role": "ai",
+    "area": "Design decisions",
+    "question": "Your AI feature is slow. What can you do without changing the model?",
+    "explanation": "Stream the answer so that users see progress, send less text, cache repeated work, and run independent calls at the same time. Measure each step first to find the slow one.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-12",
+    "role": "ai",
+    "area": "Problem solving",
+    "question": "Your classifier is 95% accurate, but users say it is useless. How can both be true?",
+    "explanation": "The classes may be unbalanced. If 95% of cases are normal, always answering \"normal\" is 95% accurate and finds nothing. Look at precision and recall for the class that matters.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-13",
+    "role": "ai",
+    "area": "Code knowledge",
+    "question": "What is overfitting, and how would you notice it?",
+    "explanation": "The model learns the training examples too closely and does badly on new ones. You notice it when training results keep improving but results on held-out data stop improving or get worse.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-14",
+    "role": "ai",
+    "area": "Tools and docs",
+    "question": "What does a vector database give you that a list of vectors in memory does not?",
+    "explanation": "Fast approximate search over many vectors, filtering, saving to disk and updates. For a few thousand vectors, a simple list with exact search can be enough and is easier to run.",
+    "reviewed": false
+  },
+  {
+    "id": "ai-15",
+    "role": "ai",
+    "area": "Design decisions",
+    "question": "How would you use one AI model to judge another, and what is the risk?",
+    "explanation": "Give the judge clear criteria and ask for a reason. The risk is bias, such as preferring longer answers. Compare its judgements with some human labels before you trust it.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-01",
+    "role": "backend",
+    "area": "Problem solving",
+    "question": "A client sends the same payment request twice because the network was slow. How do you avoid charging twice?",
+    "explanation": "Use an idempotency key. The client sends a unique key with the request, and the server saves the result under it. If the key comes again, the server returns the saved result and does not repeat the work.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-02",
+    "role": "backend",
+    "area": "Design decisions",
+    "question": "When would you choose a relational database over a document database?",
+    "explanation": "When data has clear relations, needs transactions across records, or is queried in many ways. A document database fits data that is read and written as one whole, with a shape that varies.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-03",
+    "role": "backend",
+    "area": "Code knowledge",
+    "question": "What does a database index cost you?",
+    "explanation": "It makes some reads faster, but every write must also update the index, and it uses storage. An index also helps only the queries that match its columns and their order.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-04",
+    "role": "backend",
+    "area": "Problem solving",
+    "question": "An endpoint makes one query for a list and then one more query for every item. What is wrong, and how do you fix it?",
+    "explanation": "This is the N+1 query problem. It is slow because the number of queries grows with the list. Load the related data with a join, or with one second query for all the ids.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-05",
+    "role": "backend",
+    "area": "Code knowledge",
+    "question": "What is the difference between authentication and authorization?",
+    "explanation": "Authentication checks who you are. Authorization checks what you may do. A common bug is checking that someone is logged in, but not that the record they ask for belongs to them.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-06",
+    "role": "backend",
+    "area": "Code knowledge",
+    "question": "Why should passwords be hashed with a slow function such as bcrypt, and not SHA-256?",
+    "explanation": "SHA-256 is designed to be fast, so an attacker with the database can try huge numbers of guesses. Slow password functions make each guess expensive. They also use a different salt for each password.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-07",
+    "role": "backend",
+    "area": "Design decisions",
+    "question": "When would you move work out of a request and into a background job?",
+    "explanation": "When it is slow, can fail and be retried, or the user does not need the result at once, such as sending email. The cost is more moving parts: a queue, retries and a way to show progress.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-08",
+    "role": "backend",
+    "area": "Problem solving",
+    "question": "Your API is fast for you but slow for some users. How do you investigate?",
+    "explanation": "Average time can hide this. Look at slow percentiles, then compare those requests: user, data size, location and time. Follow one slow request through each step to see where the time goes.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-09",
+    "role": "backend",
+    "area": "Code knowledge",
+    "question": "When should an API return 400, 401, 403 and 404?",
+    "explanation": "400 means that the request is wrong. 401 means that you are not logged in. 403 means that you are known but not allowed. 404 means not found, and is sometimes used to avoid revealing that a private record exists.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-10",
+    "role": "backend",
+    "area": "Design decisions",
+    "question": "Where would you put a cache, and how would you stop it serving old data?",
+    "explanation": "Put it where the same expensive result is read often. Handle old data with an expiry time, or by removing the entry when the data changes. First decide how old the data may be.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-11",
+    "role": "backend",
+    "area": "Problem solving",
+    "question": "Two people book the last seat at the same moment. How do you make sure only one gets it?",
+    "explanation": "Let the database decide in one step. Use a transaction with a lock, a unique constraint, or an update that only works if the seat is still free, then check how many rows changed.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-12",
+    "role": "backend",
+    "area": "Code knowledge",
+    "question": "How does SQL injection happen, and what stops it?",
+    "explanation": "It happens when user input is joined into the text of a query, so input can become commands. Parameterised queries stop it, because the database receives the query and the values separately.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-13",
+    "role": "backend",
+    "area": "Design decisions",
+    "question": "How would you change an API that other people already use?",
+    "explanation": "Prefer changes that do not break them, such as adding optional fields. For a breaking change, offer a new version, keep the old one for a while, and tell users when it will end.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-14",
+    "role": "backend",
+    "area": "Problem solving",
+    "question": "A service you depend on becomes very slow. How do you stop it from taking your app down?",
+    "explanation": "Set a timeout so that requests do not wait forever. Limit retries and add a delay between them. If it keeps failing, stop calling it for a while and show a reduced result.",
+    "reviewed": false
+  },
+  {
+    "id": "backend-15",
+    "role": "backend",
+    "area": "Tools and docs",
+    "question": "What does connection pooling do, and what goes wrong without it?",
+    "explanation": "Opening a database connection takes time, and databases allow only so many. A pool keeps some open and shares them. Without it, a busy app wastes time connecting and can use up the limit.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-01",
+    "role": "devops",
+    "area": "Code knowledge",
+    "question": "What is the difference between a container and a virtual machine?",
+    "explanation": "A virtual machine runs its own operating system kernel. Containers share the host's kernel and isolate processes. Containers start faster and use less memory, but their isolation is generally weaker.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-02",
+    "role": "devops",
+    "area": "Problem solving",
+    "question": "Your container works on your laptop but stops at once in production. What do you check?",
+    "explanation": "Read its logs and exit code first. Then compare environment variables, the port and address it listens on, file permissions, memory limits and processor type.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-03",
+    "role": "devops",
+    "area": "Design decisions",
+    "question": "Why use a multi-stage Docker build?",
+    "explanation": "One stage has the build tools, and the final stage gets only the result. The final image is smaller, downloads faster and contains fewer things that could have security problems.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-04",
+    "role": "devops",
+    "area": "Code knowledge",
+    "question": "Why does the order of lines in a Dockerfile matter?",
+    "explanation": "Docker caches layers. When one line changes, the lines after it run again. Copy the dependency list and install it before copying the code, so a code change does not reinstall everything.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-05",
+    "role": "devops",
+    "area": "Problem solving",
+    "question": "A deploy finished without errors, but users see problems. What do you do?",
+    "explanation": "Return to the last good version first if you can, then investigate. Compare error rates before and after the deploy. A good rollback plan also covers database changes.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-06",
+    "role": "devops",
+    "area": "Design decisions",
+    "question": "Compare rolling, blue-green and canary deployments.",
+    "explanation": "Rolling replaces servers a few at a time. Blue-green prepares a full second copy and switches traffic, so going back is quick but needs double capacity. Canary sends a small share of traffic to the new version first.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-07",
+    "role": "devops",
+    "area": "Problem solving",
+    "question": "A secret key was pushed to a public repo. What do you do first?",
+    "explanation": "Cancel or replace the key at once. Deleting the commit is not enough, because the key may already be copied. Then check whether it was used, and add a check that stops secrets being committed.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-08",
+    "role": "devops",
+    "area": "Code knowledge",
+    "question": "What is the difference between a liveness check and a readiness check?",
+    "explanation": "Liveness asks if the app is stuck and needs a restart. Readiness asks if it can take traffic now. If liveness depends on the database, a database problem can cause useless restarts.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-09",
+    "role": "devops",
+    "area": "Design decisions",
+    "question": "Why write infrastructure as code?",
+    "explanation": "The setup can be reviewed, repeated and tracked in version control. It is easier to rebuild after a failure. The risk is that manual changes make the real setup differ from the code.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-10",
+    "role": "devops",
+    "area": "Problem solving",
+    "question": "The server's disk is full at night. How do you fix it, and how do you prevent it?",
+    "explanation": "Find what is using the space, often logs or old images, and free it safely. Then prevent it: rotate logs, clean old files automatically, and raise an alert well before the disk is full.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-11",
+    "role": "devops",
+    "area": "Code knowledge",
+    "question": "What are logs, metrics and traces each good for?",
+    "explanation": "Metrics are numbers over time, and show that something is wrong. Logs give details of single events. Traces follow one request through several services, and show where time was spent.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-12",
+    "role": "devops",
+    "area": "Design decisions",
+    "question": "When is Kubernetes the wrong choice?",
+    "explanation": "For a small app with one or two services, it adds a lot to learn and run. A single server or a managed platform is often enough. It helps more with many services, scaling needs and a team to run it.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-13",
+    "role": "devops",
+    "area": "Problem solving",
+    "question": "Your build takes 20 minutes. How do you make it faster?",
+    "explanation": "Measure each step first. Then cache dependencies, run independent steps at the same time, and run the fastest checks first so that failures show early. Do not remove tests only to save time.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-14",
+    "role": "devops",
+    "area": "Tools and docs",
+    "question": "Why should you avoid the \"latest\" tag for images in production?",
+    "explanation": "It can point to a different image tomorrow. You do not know what is running, and going back is hard. Use a fixed version or digest, so that every deploy is repeatable.",
+    "reviewed": false
+  },
+  {
+    "id": "devops-15",
+    "role": "devops",
+    "area": "Design decisions",
+    "question": "You have backups. How do you know they work?",
+    "explanation": "Restore one regularly and check the data. A backup that was never restored is only a hope. Also decide how much data you can lose and how long a restore may take.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-01",
+    "role": "fullstack",
+    "area": "Code knowledge",
+    "question": "What happens between typing a web address and seeing the page?",
+    "explanation": "The browser finds the server's IP address through DNS, opens a secure connection, and sends a request. The server returns HTML. The browser then loads CSS, scripts and images, and draws the page.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-02",
+    "role": "fullstack",
+    "area": "Problem solving",
+    "question": "Your frontend gets a CORS error, but the same request works from the terminal. Why?",
+    "explanation": "CORS is a rule that browsers enforce. The terminal does not. The server must send headers that allow your page's origin. CORS does not protect the API from other clients.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-03",
+    "role": "fullstack",
+    "area": "Design decisions",
+    "question": "Where would you store a login token in the browser, and why?",
+    "explanation": "An HttpOnly cookie can't be read by scripts, which limits what stolen scripts can take, but it needs protection against forged requests. Local storage is simple, but any script on the page can read it.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-04",
+    "role": "fullstack",
+    "area": "Code knowledge",
+    "question": "How does cross-site scripting work, and what prevents it?",
+    "explanation": "An attacker gets their script into your page, often through user text shown as HTML. Escape output, which most frameworks do by default, avoid inserting raw HTML, and add a content security policy.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-05",
+    "role": "fullstack",
+    "area": "Problem solving",
+    "question": "A user types quickly in a search box, and old results replace new ones. What is happening?",
+    "explanation": "Requests can finish in a different order from the one they were sent in. Cancel the earlier request, or ignore any response that is not for the latest text. A short delay before sending also reduces requests.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-06",
+    "role": "fullstack",
+    "area": "Design decisions",
+    "question": "When does server-side rendering help, and when does it not?",
+    "explanation": "It helps the first page appear sooner and helps search engines read it. It adds server work and complexity. An internal tool behind a login often gains little from it.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-07",
+    "role": "fullstack",
+    "area": "Code knowledge",
+    "question": "Why does a React list need a stable key for each item?",
+    "explanation": "Keys tell React which item is which between renders. With the index as key, inserting or sorting can attach the wrong state to an item, such as text in the wrong input.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-08",
+    "role": "fullstack",
+    "area": "Problem solving",
+    "question": "A page feels slow. How do you find out whether the frontend or the backend is the cause?",
+    "explanation": "Open the browser's network tab. If the API response takes long, look at the server. If it arrives fast but the page is slow to show or react, look at script size, rendering and images.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-09",
+    "role": "fullstack",
+    "area": "Design decisions",
+    "question": "Why validate a form in both the browser and the server?",
+    "explanation": "Checks in the browser give quick feedback. They can be skipped by anyone who calls the API directly, so the server must check everything again. The server's check is the one that protects data.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-10",
+    "role": "fullstack",
+    "area": "Code knowledge",
+    "question": "What is the difference between PUT, PATCH and POST?",
+    "explanation": "PUT replaces a resource, and doing it twice gives the same result. PATCH changes part of it. POST often creates something new, so sending it twice can create two.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-11",
+    "role": "fullstack",
+    "area": "Design decisions",
+    "question": "How do you decide whether state belongs in a component, in the URL or on the server?",
+    "explanation": "Keep it in the component if only that part needs it. Put it in the URL if it should survive a reload or be shared, such as a filter. Keep it on the server if it must last or be shared between devices.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-12",
+    "role": "fullstack",
+    "area": "Problem solving",
+    "question": "A user clicks Save twice and two records appear. How do you fix it?",
+    "explanation": "Disable the button while saving to help the user, but fix it on the server too. Use a unique constraint or an idempotency key, so a repeated request does not create a second record.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-13",
+    "role": "fullstack",
+    "area": "Code knowledge",
+    "question": "What makes a custom button accessible?",
+    "explanation": "The best start is a real button element. It then has keyboard use, focus and a role by default. It also needs a clear name, visible focus and enough contrast.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-14",
+    "role": "fullstack",
+    "area": "Tools and docs",
+    "question": "What does TypeScript protect you from, and what does it not?",
+    "explanation": "It finds many type mistakes before the code runs. It does not check data at run time, so an API response can still have a different shape. Check outside data in code where it matters.",
+    "reviewed": false
+  },
+  {
+    "id": "fullstack-15",
+    "role": "fullstack",
+    "area": "Design decisions",
+    "question": "How would you show a list of 10,000 items?",
+    "explanation": "Do not send or draw them all at once. Load pages from the server, and draw only the visible rows. Also ask whether the user needs search or filters more than a long list.",
+    "reviewed": false
+  }
+]

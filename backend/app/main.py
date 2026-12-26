@@ -4,17 +4,19 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import projects, reports, sessions
+from .api import progress, projects, reports, sessions
 from .config import Limits, Settings, load_settings
 from .db import Database
 from .errors import UserError
 from .llm.base import LLMProvider
+from .growth.service import GrowthService
 from .interview.answers import AnswerService
 from .interview.sessions import SessionService
 from .llm.client import LLMClient
 from .llm.fake import FakeProvider
 from .llm.limits import RateLimiter
 from .llm.openai_compat import OpenAICompatibleProvider
+from .memory.daily import DailyService
 from .memory.gaps import GapService
 from .report.service import ReportService
 from .repo.fetch import Fetcher, fetch_repo
@@ -40,6 +42,8 @@ def create_app(
     app.state.gaps = GapService(db)
     app.state.sessions = SessionService(db, llm, app.state.projects, app.state.gaps)
     app.state.answers = AnswerService(db, llm)
+    app.state.daily = DailyService(db, app.state.gaps)
+    app.state.growth = GrowthService(db, app.state.projects, app.state.gaps)
     app.state.reports = ReportService(db, llm, app.state.sessions)
 
     @app.exception_handler(UserError)
@@ -51,7 +55,7 @@ def create_app(
         db.one("SELECT 1 AS ok")
         return {"status": "ok", "mode": settings.mode}
 
-    for module in (projects, sessions, reports):
+    for module in (projects, sessions, reports, progress):
         app.include_router(module.router)
 
     @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "DELETE"], include_in_schema=False)
