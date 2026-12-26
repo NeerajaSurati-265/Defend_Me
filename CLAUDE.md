@@ -16,12 +16,16 @@ First customer: me. I'm preparing for internship interviews and need to explain 
 
 ## Working rules for Claude Code
 
-- **Never commit or push.** Only change files locally. I review in VS Code and commit myself.
-- **One milestone at a time, in order.** Stop at the end of each one and tell me how to test it. Do not start the next until I say so.
-- I have to defend this project too. After each milestone, explain the main design decisions, then ask me 3 questions about them.
-- Ask before adding a dependency or a feature that is not in this file.
+- **Commit locally, never push.** Make small commits that each leave the app working, with short, clear messages. Never change the git remote or git identity. No Co-Authored-By line, "Generated with" line or session link. Check staged files first: never commit `.env`, keys, databases, `.venv`, `node_modules` or build output.
+- **One milestone at a time, in order.** Move to the next one yourself once the current one is verified: tests pass, the frontend builds, and the feature was checked in the running app. Keep `docs/PROGRESS.md` updated so a new session can continue.
+- I have to defend this project too. After each milestone, add the main design decisions, the alternatives and 3 interview questions to `docs/DEFENSE.md`. Never write the answers. I answer them myself.
+- Add a dependency only when it is clearly needed, and record why in `docs/DECISIONS.md`. Do not add a feature that is not in this file.
+- When unsure, choose the simplest option that fits this file and record it in `docs/DECISIONS.md`. Anything that needs me goes in `docs/TODO_FOR_ME.md`.
+- Never fake my part: my labels, reviews, defence answers and quality numbers stay blank or "not measured yet" until I fill them in. Sample data is clearly labelled and never mixes with my real history.
+- Never make a real AI call in development or tests.
 - Never put API keys in code. Use `.env`, keep it in `.gitignore`, and provide `.env.example`.
-- Run the backend on port 8002, because other projects use 8000 and 8001.
+- Run the backend on port 8002, because other projects use 8000 and 8001. Read `HOST` and `PORT` from the environment, defaulting to `127.0.0.1` and `8002`.
+- Use Python 3.13 through uv. Do not change the system Python.
 
 ## Version 1 features
 
@@ -38,6 +42,11 @@ First customer: me. I'm preparing for internship interviews and need to explain 
 
 - **3 common questions first**, chosen for the role, such as "Walk me through this project", "What was the hardest bug?" and "What would you do differently?"
 - **7 project questions** based on the code, the resume bullets and past gaps
+
+**No repeated questions.** Never ask a question I have already answered in this project, at any role or level. When too few unused questions remain, generate new ones and give the model a short list of those already asked. Two exceptions:
+
+- Every interview starts with "Walk me through this project", because real interviewers nearly always ask it. The other 2 common questions change each time.
+- A gap question comes back, reworded.
 
 | Level | Style | Example |
 |---|---|---|
@@ -108,6 +117,28 @@ Report rules:
 - Ask about it again in the next session, worded differently.
 - Mark it fixed after 2 clear answers in different sessions.
 
+### 9. My Growth (one page per project)
+
+- A simple line chart of clear, partly clear and gap answers per interview, from the first to the latest.
+- First compared with latest for each area, in counts, such as "1 of 4 clear, now 3 of 4 clear".
+- My first and latest answers to "Walk me through this project", side by side.
+- Compare only interviews with the same role and level. I choose both. A harder level is never shown as a drop in progress.
+- **How much to improve:** I set a target (default 8 of 10 clear). Show how many more clear answers I need, the areas furthest behind, and the open gaps to fix first.
+- Gaps fixed, gaps still open, and gaps that keep coming back.
+- One interview is my starting point. Never claim a trend from fewer than 3 interviews.
+- Plain code calculates everything from saved answers. No AI calls, and no invented score or percentage.
+
+## Interface
+
+- Beautiful, calm and modern, with one clear visual direction recorded in `docs/DECISIONS.md`.
+- Colours, type sizes, spacing and corners are CSS variables, set once. One accent colour. No purple gradients, glowing effects or emoji as icons.
+- Light and dark themes, phones and laptops.
+- **Home:** question of the day, start interview, open gaps, small growth summary.
+- **Interview:** one large, readable question, progress such as "4 of 10", a comfortable answer box, no distractions.
+- **Feedback:** verdict first, then why, the code with line numbers, and the recommended answer. English feedback is visibly separate.
+- **Report:** easy to scan, and clean when printed.
+- Never use colour alone for a verdict. Support keyboard use, visible focus, good contrast and reduced motion. Design loading, empty and error states.
+
 ## Not in version 1
 
 Accounts, payments, leaderboards, video, company question banks, private repos.
@@ -116,7 +147,7 @@ Accounts, payments, leaderboards, video, company question banks, private repos.
 
 - **Backend:** Python, FastAPI, SQLite, pytest
 - **Frontend:** React + TypeScript + Vite
-- **AI:** one small interface (`LLMProvider`) with a fake version for tests, so the provider can be swapped
+- **AI:** one small interface (`LLMProvider`) with a fake version, used by default and in all tests, and one real version for any OpenAI-compatible chat API. Groq's free plan is the target: 10 requests and 8,000 tokens per minute, 100 requests and 200,000 tokens per day
 - **Voice:** the browser's built-in speech recognition where supported, with typing always available. Let me edit the transcript before submitting
 - **Deploy:** Docker
 
@@ -133,10 +164,13 @@ Accounts, payments, leaderboards, video, company question banks, private repos.
 
 ### Saving credits
 
-- Cache the file map and question pool per commit, and docs pages per library.
+- Cache the file map per commit, unused questions per commit, role and level, and docs pages per library.
 - Judge the answer, recommended answer and English check in one AI call.
 - Use the fake provider in development and tests.
 - Log tokens used per interview.
+- Keep each request, including prompt, reasoning and maximum output, safely below 8,000 tokens. Count before sending, and shorten code excerpts if needed.
+- When a limit is reached, wait and retry if it is short. Otherwise show a clear message and save the interview so I can continue later.
+- Validate the JSON in every response.
 
 ## Safety
 
@@ -151,13 +185,15 @@ Accounts, payments, leaderboards, video, company question banks, private repos.
 
 ## Data
 
-- `projects`: id, repo_url, live_url, commit_sha, file_map, created_at
+- Every project has an `owner_id`, with one default local owner. Every query filters through the owner.
+- All database connection code stays in `db.py`, so the database can be swapped.
+- `projects`: id, owner_id, repo_url, live_url, commit_sha, file_map, created_at
 - `sessions`: id, project_id, role, level, resume_bullets, created_at
 - `questions`: id, session_id, kind (common, code, resume, docs, gap), text, area, source_ref, expected_points
 - `answers`: id, question_id, text, input_mode, verdict, reason, recommended_answer, clarity_notes
 - `gaps`: id, project_id, topic, source_ref, times_missed, clear_count, last_asked, status
 - `reports`: id, session_id, counts, content, created_at
-- `daily_questions`: date, role, question, answer_text
+- `daily_questions`: owner_id, date, role, question, answer_text
 
 ## Milestones
 
@@ -173,7 +209,7 @@ Each one must leave the app working.
 - **M7 - Startup Grill:** follow-ups, docs questions, live URL.
 - **M8 - Launch:** deploy, README, short demo, 5 classmates try it.
 
-Version 1 is finished after M8.
+Version 1 is finished after M8. **Do not put it online until access codes are added.** That is the next step after M8: private access codes, Render's free plan and a hosted Turso database.
 
 ## Testing the quality
 
