@@ -97,6 +97,13 @@ export interface CodeSource {
   snippet: string;
 }
 
+export interface Clarity {
+  starts_with_point: boolean;
+  easy_to_follow: boolean;
+  fixes: { original: string; better: string; why: string }[];
+  clearer_version: string;
+}
+
 export interface Answer {
   question_id: number;
   position: number;
@@ -109,6 +116,7 @@ export interface Answer {
   reason: string | null;
   recommended_answer: string | null;
   source: CodeSource | null;
+  clarity: Clarity | null;
   error: string | null;
   retry_at: string | null;
 }
@@ -134,6 +142,7 @@ export interface Report {
     areas: (Tally & { area: string })[];
     compared: { first: boolean; fixed: string[]; still_open: string[]; new: string[] };
     resume_checked: number;
+    english: { checked: number; starts_with_point: number; easy_to_follow: number };
   } | null;
   content: {
     summary: string;
@@ -145,6 +154,7 @@ export interface Report {
       practice_question: string;
     }[];
     resume: { bullet: string; reason: string; position: number | null; safer_wording: string | null }[];
+    english_habit: string;
     next_step: string;
   } | null;
   answers: Answer[];

@@ -88,3 +88,12 @@ Not used: an ORM (the SQL is small), a chart library (one simple line chart), a 
 - **My Growth uses finished interviews only.** Gaps belong to the project, so they are the same for every role and level.
 - **"Furthest behind"** sorts by the share of unclear answers in the latest interview, but only counts are shown.
 - **Sample data** is made by running the real code with the fake AI, so it always matches the current screens.
+
+## M6
+
+- **Communication is counted from two yes/no checks per answer:** starts with the point, easy to follow. Both is Clear, one is Partly clear, none is Gap. It never changes the technical verdict or the totals.
+- **Answers under 8 words are not judged for English**, because they say too little.
+- **A suggested fix is shown only if it quotes words that are in the answer.** Plain code checks this.
+- **For voice answers the AI is told to ignore punctuation and misheard words.** Any edit by hand still counts as a voice answer.
+- **`clarity_notes` holds JSON**, because the check has several parts and is always read as a whole.
+- **Voice uses only the browser's own recogniser.** The browser may send audio to its maker's service, and the screen says so. This app never receives audio.

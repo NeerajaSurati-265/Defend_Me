@@ -1,4 +1,4 @@
-import type { Answer } from "../api";
+import type { Answer, Clarity } from "../api";
 import { CodeBlock } from "./CodeBlock";
 import { Rich } from "./Rich";
 import { VerdictMark } from "./VerdictMark";
@@ -32,6 +32,60 @@ export function Feedback({ answer, showAnswer = true }: { answer: Answer; showAn
           <p className="prewrap soft">{answer.text}</p>
         </div>
       )}
+      {answer.clarity && <English clarity={answer.clarity} />}
     </div>
+  );
+}
+
+/** Set apart on purpose: this never changes the technical verdict. */
+function English({ clarity }: { clarity: Clarity }) {
+  return (
+    <aside className="english" aria-label="English and clarity">
+      <div>
+        <h3>English and clarity</h3>
+        <p className="soft small">Separate from the verdict above.</p>
+      </div>
+      <ul className="checks">
+        <Check ok={clarity.starts_with_point} yes="You started with the point" no="Start with the point" />
+        <Check ok={clarity.easy_to_follow} yes="Easy to follow" no="Use shorter sentences, in order" />
+      </ul>
+      {clarity.fixes.length > 0 && (
+        <ul className="stack">
+          {clarity.fixes.map((fix) => (
+            <li key={fix.original}>
+              <p>
+                <s>{fix.original}</s> <span className="visually-hidden">becomes</span>
+                <span aria-hidden="true">→</span> <strong>{fix.better}</strong>
+              </p>
+              <p className="soft small">{fix.why}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      {clarity.clearer_version && (
+        <div>
+          <p className="soft small">Your ideas in simpler English</p>
+          <p>{clarity.clearer_version}</p>
+        </div>
+      )}
+    </aside>
+  );
+}
+
+function Check({ ok, yes, no }: { ok: boolean; yes: string; no: string }) {
+  return (
+    <li>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path
+          d={ok ? "M2.5 8.5 6.5 12.5 13.5 4" : "M3 8h10"}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      {ok ? yes : no}
+    </li>
   );
 }

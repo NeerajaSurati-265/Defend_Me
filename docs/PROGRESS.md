@@ -51,9 +51,13 @@ How to check: `cd backend && uv run pytest`, `cd frontend && npm test && npm run
 - [x] Home page and My Growth, with first and latest walkthrough side by side
 - [x] Labelled sample data (`SAMPLE_DATA=1`) in its own database, used to check the screens
 
-## M6: Communication
+## M6: Communication (done)
 
-- [ ] Voice answers, English and clarity check
+- [x] Voice answers with the browser's speech recognition, editable before submitting, typing always available
+- [x] English and clarity check in the same AI call, shown apart from the verdict
+- [x] Communication area in the report and My Growth, and the one habit to fix first
+- [x] 12 frontend tests: feedback, answer box, voice, chart, interview states
+- [ ] Not tested: a real microphone. Voice was checked in a browser with a simulated recogniser.
 
 ## M7: Startup Grill
 

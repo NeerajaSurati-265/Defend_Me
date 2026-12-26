@@ -105,3 +105,20 @@ The main design decisions for each milestone, the alternatives, and 3 interview 
 3. What could make My Growth look better than your real progress?
 
 *My answers:*
+
+## M6: Communication
+
+**Decisions**
+
+1. One AI call returns the verdict, the recommended answer and the English check. *Alternative:* a separate call for English.
+2. Keep English apart from the verdict in the data, the counts and the screen. *Alternative:* one combined score.
+3. Use the browser's speech recognition. *Alternative:* send recordings to a speech-to-text service.
+4. Check with plain code that every suggested fix quotes the answer. *Alternative:* trust the AI.
+
+**Questions**
+
+1. The verdict and the English check share one AI call. How do you know weak English doesn't lower the verdict?
+2. What happens to someone's voice when they press Speak, and who can hear it?
+3. Why don't you report how many times someone said "um"?
+
+*My answers:*

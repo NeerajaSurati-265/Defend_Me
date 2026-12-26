@@ -188,6 +188,18 @@ function Explanations({ report, content }: { report: Report; content: NonNullabl
           </ul>
         </Section>
       )}
+      <Section title="English and clarity">
+        <p className="lead">
+          <Rich text={content.english_habit} />
+        </p>
+        {report.counts!.english.checked > 0 && (
+          <p className="soft">
+            You started with the point in {report.counts!.english.starts_with_point} of{" "}
+            {report.counts!.english.checked} answers, and {report.counts!.english.easy_to_follow} of{" "}
+            {report.counts!.english.checked} were easy to follow.
+          </p>
+        )}
+      </Section>
       <Compared compared={report.counts!.compared} />
       <Section title="Tomorrow">
         <p className="lead">

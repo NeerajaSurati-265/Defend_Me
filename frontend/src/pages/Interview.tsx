@@ -179,9 +179,9 @@ function Questions({ session, reload }: { session: Session; reload: () => void }
       ) : (
         <AnswerBox
           key={current.id}
-          questionId={current.id}
+          questionId={String(current.id)}
           busy={busy}
-          onSubmit={(text) => send(`/sessions/questions/${current.id}/answer`, { text })}
+          onSubmit={(text, input_mode) => send(`/sessions/questions/${current.id}/answer`, { text, input_mode })}
         />
       )}
       {busy && <Working>Reading your answer. Your answer is saved.</Working>}
