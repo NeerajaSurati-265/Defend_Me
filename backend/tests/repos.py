@@ -82,6 +82,13 @@ def chunk(text, size=800, overlap=100):
 }
 
 
+# Enough functions for many interviews.
+LARGE = {
+    f"app/part{i}.py": "\n".join(f"def step{i}_{j}(value):\n    return value\n" for j in range(9))
+    for i in range(12)
+}
+
+
 def archive(files: dict[str, str | bytes], commit: str = COMMIT_A, links: dict[str, str] | None = None) -> bytes:
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w:gz", format=tarfile.PAX_FORMAT, pax_headers={"comment": commit}) as tar:

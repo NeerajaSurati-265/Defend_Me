@@ -42,4 +42,54 @@ MIGRATIONS: list[list[str]] = [
         )""",
         "CREATE INDEX llm_usage_time ON llm_usage (sent_at)",
     ],
+    [
+        """CREATE TABLE sessions (
+            id INTEGER PRIMARY KEY,
+            project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            role TEXT NOT NULL,
+            level TEXT NOT NULL,
+            resume_bullets TEXT NOT NULL DEFAULT '[]',
+            commit_sha TEXT NOT NULL,
+            status TEXT NOT NULL,
+            error TEXT,
+            retry_at TEXT,
+            created_at TEXT NOT NULL,
+            completed_at TEXT
+        )""",
+        "CREATE INDEX sessions_project ON sessions (project_id)",
+        """CREATE TABLE questions (
+            id INTEGER PRIMARY KEY,
+            session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+            position INTEGER NOT NULL,
+            kind TEXT NOT NULL,
+            text TEXT NOT NULL,
+            area TEXT NOT NULL,
+            topic TEXT NOT NULL,
+            source_ref TEXT NOT NULL,
+            expected_points TEXT NOT NULL,
+            UNIQUE (session_id, position)
+        )""",
+        """CREATE TABLE answers (
+            id INTEGER PRIMARY KEY,
+            question_id INTEGER NOT NULL UNIQUE REFERENCES questions(id) ON DELETE CASCADE,
+            text TEXT NOT NULL,
+            input_mode TEXT NOT NULL,
+            status TEXT NOT NULL,
+            verdict TEXT,
+            reason TEXT,
+            recommended_answer TEXT,
+            clarity_notes TEXT,
+            created_at TEXT NOT NULL,
+            judged_at TEXT
+        )""",
+        # Verified questions that no interview has used yet.
+        """CREATE TABLE question_pool (
+            id INTEGER PRIMARY KEY,
+            project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            commit_sha TEXT NOT NULL,
+            role TEXT NOT NULL,
+            level TEXT NOT NULL,
+            question TEXT NOT NULL
+        )""",
+    ],
 ]

@@ -1,22 +1,59 @@
 """A free, offline provider for development and tests. Its output is predictable, not smart."""
 
 import json
-from collections.abc import Callable
+import re
 
 from .base import LLMError, LLMReply, LLMRequest, Prompt
 
-Handler = Callable[[LLMRequest], dict]
+_DEFINITION = re.compile(r"^\s*(?:export\s+)?(?:async\s+)?(?:def|class|function|const)\s+([A-Za-z_]\w*)")
+
+_STYLES = {
+    "simple": [("Code knowledge", "return value", "What does `{0}` return or change?"),
+               ("Code knowledge", "inputs", "Which inputs does `{0}` need, and where do they come from?"),
+               ("Tools and docs", "library use", "Which library does `{0}` rely on, and for what?")],
+    "medium": [("Design decisions", "structure", "Why is `{0}` separate from the code around it?"),
+               ("Tools and docs", "library choice", "Which library choice affects `{0}` most, and why did you make it?"),
+               ("Problem solving", "wrong input", "How does `{0}` behave when its input is wrong?")],
+    "high": [("Problem solving", "traffic", "Traffic is 100x tomorrow. What breaks first in `{0}`?"),
+             ("Design decisions", "replacement", "You must replace `{0}` next week. What makes that hard?"),
+             ("Tools and docs", "library failure", "The library behind `{0}` stops being maintained. What now?")],
+}  # fmt: skip
 
 
 class FakeProvider:
     name = "fake"
     schema_in_prompt = False
 
-    def __init__(self) -> None:
-        self.handlers: dict[str, Handler] = {}
-
     def complete(self, request: LLMRequest, prompt: Prompt) -> LLMReply:
-        handler = self.handlers.get(request.purpose)
+        handler = getattr(self, f"_{request.purpose}", None)
         if handler is None:
             raise LLMError(f"The fake AI has no answer for '{request.purpose}'.")
-        return LLMReply(json.dumps(handler(request)))
+        return LLMReply(json.dumps(handler(request.facts)))
+
+    def _generate(self, facts: dict) -> dict:
+        """Questions about functions that really are in the excerpts."""
+        found = []
+        for style in _STYLES[facts["level"]]:
+            for piece in facts["excerpts"]:
+                for offset, line in enumerate(piece.text.split("\n")):
+                    match = _DEFINITION.match(line)
+                    if match and not match[1].startswith("_"):
+                        found.append((style, piece, piece.start + offset, match[1]))
+        questions = []
+        for (area, topic, text), piece, line, name in found:
+            text = text.format(name)
+            if len(questions) < facts["count"] and text not in facts["avoid"].short_list(10_000):
+                questions.append({
+                    "text": text, "area": area, "topic": f"{name} {topic}", "path": piece.path,
+                    "start_line": line, "end_line": min(line + 11, piece.end),
+                    "expected_points": [f"What {name} is responsible for", "A reason based on the code"],
+                })  # fmt: skip
+        return {"questions": questions}
+
+    def _generate_common(self, facts: dict) -> dict:
+        start = len(facts["avoid"].short_list(10_000))
+        return {"questions": [
+            {"text": f"Practice question {start + i}: which choice number{start + i} would you explain?",
+             "area": "Design decisions", "topic": f"choice number{start + i}", "expected_points": ["A choice", "A reason"]}
+            for i in range(facts["count"])
+        ]}  # fmt: skip
