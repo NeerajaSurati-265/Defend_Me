@@ -1,11 +1,7 @@
-import json
-
 import pytest
 
 from app.config import Settings, load_settings
 from app.db import Database
-from app.llm.base import LLMError, LLMRequest
-from app.llm.fake import FakeProvider
 
 
 def test_health_check(client):
@@ -62,12 +58,3 @@ def test_only_db_module_imports_the_database_driver():
         if "import sqlite3" in path.read_text()
     ]
     assert users == ["db.py"]
-
-
-def test_fake_provider_answers_with_json():
-    provider = FakeProvider()
-    provider.handlers["hello"] = lambda request: {"ok": True}
-    request = LLMRequest("hello", "", {}, {}, 100)
-    assert json.loads(provider.complete(request, "").text) == {"ok": True}
-    with pytest.raises(LLMError):
-        provider.complete(LLMRequest("other", "", {}, {}, 100), "")

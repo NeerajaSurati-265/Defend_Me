@@ -27,4 +27,19 @@ MIGRATIONS: list[list[str]] = [
             PRIMARY KEY (project_id, path)
         )""",
     ],
+    [
+        # One row per AI request. Limits belong to the API key, so this has no owner.
+        """CREATE TABLE llm_usage (
+            id INTEGER PRIMARY KEY,
+            session_id INTEGER,
+            purpose TEXT NOT NULL,
+            model TEXT NOT NULL,
+            sent_at REAL NOT NULL,
+            tokens INTEGER NOT NULL,
+            prompt_tokens INTEGER NOT NULL,
+            completion_tokens INTEGER NOT NULL,
+            status TEXT NOT NULL
+        )""",
+        "CREATE INDEX llm_usage_time ON llm_usage (sent_at)",
+    ],
 ]
