@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { call, LEVELS, ROLES, type Answer, type Report } from "../api";
 import { Marks, TotalCounts } from "../components/Counts";
@@ -168,12 +168,56 @@ function Explanations({ report, content }: { report: Report; content: NonNullabl
           ))}
         </ol>
       </Section>
+      {report.counts!.resume_checked > 0 && (
+        <Section title="Resume lines at risk">
+          {content.resume.length === 0 && (
+            <p>None. The code supports every line, and you defended the ones you were asked about.</p>
+          )}
+          <ul className="stack">
+            {content.resume.map((risk) => (
+              <li key={risk.bullet} className="stack-tight">
+                <p>
+                  <strong>{risk.bullet}</strong>
+                </p>
+                <p className="soft">
+                  {risk.reason} {risk.position && <QuestionLink position={risk.position} />}
+                </p>
+                {risk.safer_wording && <p>Safer: {risk.safer_wording}</p>}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      <Compared compared={report.counts!.compared} />
       <Section title="Tomorrow">
         <p className="lead">
           <Rich text={content.next_step} />
         </p>
       </Section>
     </>
+  );
+}
+
+function Compared({ compared }: { compared: NonNullable<Report["counts"]>["compared"] }) {
+  const groups: [string, string[]][] = [
+    ["Fixed", compared.fixed],
+    ["Still open", compared.still_open],
+    ["New", compared.new],
+  ];
+  return (
+    <Section title="Compared with last time">
+      {compared.first && <p className="soft">This is your first interview for this project.</p>}
+      <dl className="facts">
+        {groups
+          .filter(([name]) => !compared.first || name === "New")
+          .map(([name, topics]) => (
+            <Fragment key={name}>
+              <dt>{name}</dt>
+              <dd>{topics.length ? topics.join(", ") : "None"}</dd>
+            </Fragment>
+          ))}
+      </dl>
+    </Section>
   );
 }
 

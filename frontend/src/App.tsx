@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router";
 import { Shell } from "./components/Shell";
+import { GrowthEntry, GrowthPage } from "./pages/Growth";
 import { History } from "./pages/History";
 import { Home } from "./pages/Home";
 import { Interview } from "./pages/Interview";
@@ -16,6 +17,8 @@ export function App() {
         <Route path="projects/:id" element={<ProjectPage />} />
         <Route path="interviews/:id" element={<Interview />} />
         <Route path="reports/:id" element={<ReportPage />} />
+        <Route path="growth" element={<GrowthEntry />} />
+        <Route path="projects/:id/growth" element={<GrowthPage />} />
         <Route path="history" element={<History />} />
         <Route
           path="*"

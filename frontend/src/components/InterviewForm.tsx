@@ -44,6 +44,8 @@ export function InterviewForm({ projectId }: { projectId: number }) {
   const navigate = useNavigate();
   const [role, setRole] = useState<Role>((localStorage.getItem("defend-it-role") as Role) || "ai");
   const [level, setLevel] = useState<Level>((localStorage.getItem("defend-it-level") as Level) || "simple");
+  const resumeKey = `defend-it-resume-${projectId}`;
+  const [resume, setResume] = useState(localStorage.getItem(resumeKey) ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,8 +55,14 @@ export function InterviewForm({ projectId }: { projectId: number }) {
     setError(null);
     localStorage.setItem("defend-it-role", role);
     localStorage.setItem("defend-it-level", level);
+    localStorage.setItem(resumeKey, resume);
     try {
-      const { id } = await call<{ id: number }>("/sessions", "POST", { project_id: projectId, role, level });
+      const { id } = await call<{ id: number }>("/sessions", "POST", {
+        project_id: projectId,
+        role,
+        level,
+        resume_text: resume,
+      });
       navigate(`/interviews/${id}`);
     } catch (problem) {
       setError((problem as Error).message);
@@ -73,6 +81,20 @@ export function InterviewForm({ projectId }: { projectId: number }) {
         value={level}
         onChange={setLevel}
       />
+      <div className="field">
+        <label htmlFor="resume">Resume lines about this project (optional)</label>
+        <textarea
+          id="resume"
+          rows={3}
+          maxLength={5000}
+          value={resume}
+          onChange={(e) => setResume(e.target.value)}
+          aria-describedby="resume-hint"
+        />
+        <p id="resume-hint" className="hint">
+          One per row, up to 8. Each is checked against the code, and you defend the ones that are there.
+        </p>
+      </div>
       {error && <Problem message={error} />}
       <div className="row">
         <button className="button" disabled={busy}>

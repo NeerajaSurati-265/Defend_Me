@@ -129,7 +129,12 @@ export interface Report {
   session_status: string;
   completed_at: string | null;
   status: "none" | "counted" | "writing" | "done";
-  counts: { all: Tally; areas: (Tally & { area: string })[] } | null;
+  counts: {
+    all: Tally;
+    areas: (Tally & { area: string })[];
+    compared: { first: boolean; fixed: string[]; still_open: string[]; new: string[] };
+    resume_checked: number;
+  } | null;
   content: {
     summary: string;
     did_well: { position: number; quote: string; point: string }[];
@@ -139,6 +144,7 @@ export interface Report {
       why_it_matters: string;
       practice_question: string;
     }[];
+    resume: { bullet: string; reason: string; position: number | null; safer_wording: string | null }[];
     next_step: string;
   } | null;
   answers: Answer[];
@@ -159,4 +165,69 @@ export interface HistoryItem {
   clear: number;
   partly: number;
   gap: number;
+}
+
+export interface Gap {
+  id: number;
+  project_id: number;
+  project_name: string;
+  topic: string;
+  area: string;
+  question: string;
+  source: CodeSource | null;
+  status: "open" | "fixed";
+  times_missed: number;
+  clear_count: number;
+  keeps_coming_back: boolean;
+}
+
+export interface Daily {
+  id: string;
+  kind: "gap" | "general";
+  question: string;
+  area: string;
+  project_name?: string;
+  reviewed?: boolean;
+  date: string;
+  answered: boolean;
+  answer_text: string | null;
+  explanation?: string;
+  points?: string[];
+  source?: CodeSource | null;
+}
+
+interface Walkthrough {
+  session_id: number;
+  date: string;
+  text: string;
+  verdict: Verdict;
+}
+
+export interface GrowthPoint extends Tally {
+  id: number;
+  date: string;
+}
+
+export interface Growth {
+  project_id: number;
+  project_name: string;
+  role: Role;
+  level: Level;
+  choices: { role: Role; level: Level; interviews: number }[];
+  interviews: GrowthPoint[];
+  target: number;
+  stage: "none" | "start" | "too_few" | "trend";
+  change: number | null;
+  areas: {
+    area: string;
+    first: { clear: number; total: number };
+    latest: { clear: number; total: number };
+  }[];
+  to_improve: {
+    clear: number;
+    more_needed: number;
+    areas_behind: { area: string; not_clear: number; gap: number; total: number }[];
+  } | null;
+  walkthrough: { first: Walkthrough; latest: Walkthrough | null } | null;
+  gaps: { fixed: Gap[]; keep_coming_back: Gap[]; open: Gap[] };
 }

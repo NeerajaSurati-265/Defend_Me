@@ -1,4 +1,4 @@
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import type { HistoryItem, Project } from "../api";
 import { FileMap } from "../components/FileMap";
 import { HistoryList } from "../components/HistoryList";
@@ -31,6 +31,9 @@ export function ProjectPage() {
       {history && history.length > 0 && (
         <Section title="Interviews">
           <HistoryList items={history} showProject={false} />
+          <p>
+            <Link to={`/projects/${id}/growth`}>See your growth on this project</Link>
+          </p>
         </Section>
       )}
       <Section title="Files">
