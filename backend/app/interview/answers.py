@@ -6,6 +6,7 @@ from ..db import Database, DuplicateRow, iso, now
 from ..errors import NotFound, UserError
 from ..llm.base import LimitReached, LLMError
 from ..llm.client import LLMClient
+from ..memory.gaps import record_verdict
 from .judge import judge
 
 MAX_ANSWER_CHARS = 5_000
@@ -67,6 +68,7 @@ class AnswerService:
                    WHERE id = ?""",
                 result["verdict"], result["reason"], result["recommended_answer"], now(), row["answer_id"],
             )  # fmt: skip
+            record_verdict(c, row["project_id"], row, result["verdict"])
             left = c.one(
                 """SELECT COUNT(*) AS n FROM questions q LEFT JOIN answers a ON a.question_id = q.id
                    WHERE q.session_id = ? AND (a.id IS NULL OR a.status <> 'judged')""",
@@ -88,7 +90,7 @@ class AnswerService:
 
     def _question(self, owner: str, question_id: int) -> dict:
         row = self.db.one(
-            """SELECT q.*, s.role, s.level, s.status AS session_status, a.id AS answer_id, a.text AS answer_text,
+            """SELECT q.*, s.project_id, s.role, s.level, s.status AS session_status, a.id AS answer_id, a.text AS answer_text,
                       a.status AS answer_status, a.verdict, a.reason, a.recommended_answer, a.input_mode
                FROM questions q
                JOIN sessions s ON s.id = q.session_id
@@ -114,6 +116,7 @@ def answer_view(row: dict) -> dict:
         "kind": row["kind"],
         "question": row["text"],
         "area": row["area"],
+        "topic": row["topic"] if judged else None,
         "text": row["answer_text"],
         "status": row["answer_status"],
         "verdict": row["verdict"] if judged else None,

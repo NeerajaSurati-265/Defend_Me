@@ -102,4 +102,32 @@ MIGRATIONS: list[list[str]] = [
             created_at TEXT NOT NULL
         )""",
     ],
+    [
+        """CREATE TABLE gaps (
+            id INTEGER PRIMARY KEY,
+            project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            topic TEXT NOT NULL,
+            area TEXT NOT NULL,
+            source_ref TEXT NOT NULL,
+            expected_points TEXT NOT NULL,
+            question TEXT NOT NULL,
+            times_missed INTEGER NOT NULL,
+            clear_count INTEGER NOT NULL,
+            last_asked TEXT NOT NULL,
+            status TEXT NOT NULL
+        )""",
+        "CREATE INDEX gaps_project ON gaps (project_id)",
+        # opened, missed, reopened, partly, clear, fixed
+        """CREATE TABLE gap_events (
+            id INTEGER PRIMARY KEY,
+            gap_id INTEGER NOT NULL REFERENCES gaps(id) ON DELETE CASCADE,
+            session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+            question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+            event TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )""",
+        "CREATE INDEX gap_events_gap ON gap_events (gap_id)",
+        "ALTER TABLE questions ADD COLUMN gap_id INTEGER REFERENCES gaps(id)",
+        "ALTER TABLE sessions ADD COLUMN resume_checks TEXT NOT NULL DEFAULT '[]'",
+    ],
 ]

@@ -8,8 +8,9 @@ from ..interview.answers import answer_view
 from ..interview.sessions import SessionService
 from ..llm.base import LimitReached, LLMError
 from ..llm.client import LLMClient
+from ..memory.gaps import compare_with_last_time
 from .counts import count_results
-from .write import write_report
+from .write import resume_risks, write_report
 
 
 class ReportService:
@@ -25,18 +26,24 @@ class ReportService:
         if session["status"] != "completed":
             raise UserError("Finish all 10 questions first. The report comes after the last one.", 409)
         answers = self.answers(session_id)
-        self.db.run(
-            """INSERT INTO reports (session_id, counts, status, created_at) VALUES (?, ?, 'counted', ?)
-               ON CONFLICT (session_id) DO NOTHING""",
-            session_id, dumps(count_results(answers)), now(),
-        )  # fmt: skip
+        risks = resume_risks(json.loads(session["resume_checks"]), answers)
+        with self.db.transaction() as c:
+            counts = count_results(answers) | {
+                "compared": compare_with_last_time(c, session["project_id"], session_id),
+                "resume_checked": len(json.loads(session["resume_checks"])),
+            }
+            c.run(
+                """INSERT INTO reports (session_id, counts, status, created_at) VALUES (?, ?, 'counted', ?)
+                   ON CONFLICT (session_id) DO NOTHING""",
+                session_id, dumps(counts), now(),
+            )  # fmt: skip
         claimed = self.db.run(
             "UPDATE reports SET status = 'writing' WHERE session_id = ? AND status = 'counted'", session_id
         )
         if not claimed:
             return self.view(owner, session_id)
         try:
-            content = write_report(self.llm, session, answers)
+            content = write_report(self.llm, session, answers, risks)
         except LLMError as error:
             self._release(session_id)
             retry_at = iso(error.retry_at) if isinstance(error, LimitReached) else None

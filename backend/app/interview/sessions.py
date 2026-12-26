@@ -7,12 +7,15 @@ from ..db import Connection, Database, dumps, iso, now
 from ..errors import NotFound, UserError
 from ..llm.base import LimitReached
 from ..llm.client import LLMClient
+from ..memory.gaps import GapService
 from ..repo.service import ProjectService
 from .common import WALKTHROUGH, common_bank
 from .generate import QuestionMaker
 from .levels import COMMON_QUESTIONS, QUESTIONS_PER_INTERVIEW
 from .question import Question
 from .repeats import RepeatChecker
+from .resume import check_resume, parse_bullets
+from .reword import gap_questions
 from .templates import template_common, template_questions
 
 log = logging.getLogger("defend_it")
@@ -21,10 +24,11 @@ MAX_GENERATE_CALLS = 3
 
 
 class SessionService:
-    def __init__(self, db: Database, llm: LLMClient, projects: ProjectService):
+    def __init__(self, db: Database, llm: LLMClient, projects: ProjectService, gaps: GapService):
         self.db = db
         self.llm = llm
         self.projects = projects
+        self.gaps = gaps
         # Preparing runs in this process. If the app stopped halfway, let the user try again.
         db.run(
             """UPDATE sessions SET status = 'failed', error = 'The app stopped while writing questions. Try again.'
@@ -33,13 +37,13 @@ class SessionService:
 
     # Create and prepare
 
-    def create(self, owner: str, project_id: int, role: str, level: str) -> int:
+    def create(self, owner: str, project_id: int, role: str, level: str, resume_text: str = "") -> int:
         project = self.projects.get(owner, project_id)
         if not self.projects.files(owner, project_id):
             raise UserError("No source code was found in this repo, so there is nothing to ask about.")
         return self.db.insert(
             "sessions", project_id=project_id, role=role, level=level, commit_sha=project["commit_sha"],
-            status="preparing", created_at=now(),
+            status="preparing", created_at=now(), resume_bullets=dumps(parse_bullets(resume_text)),
         )  # fmt: skip
 
     def restart(self, owner: str, session_id: int) -> None:
@@ -76,16 +80,29 @@ class SessionService:
         checker = RepeatChecker(self.answered(owner, project["id"]))
 
         common = self._common(session, maker, checker)
-        project_questions = self._from_code(
-            session, project, maker, checker, QUESTIONS_PER_INTERVIEW - COMMON_QUESTIONS
+        gaps = self._from_gaps(owner, session, maker)
+        for question in gaps:
+            checker.add(question)
+        bullets = json.loads(session["resume_bullets"])
+        checks, resume = check_resume(maker, bullets, session["role"], session["level"], checker) if bullets else ([], [])
+        special = [*gaps, *resume]
+        code = self._from_code(
+            session, project, maker, checker, QUESTIONS_PER_INTERVIEW - COMMON_QUESTIONS - len(special)
         )
-        questions = [WALKTHROUGH, *common, *project_questions]
+        questions = [WALKTHROUGH, *common, *_mix(code, special)]
         if len(questions) < QUESTIONS_PER_INTERVIEW:
             raise UserError("This repo has too little code left to ask 10 new questions. Push more code or try another project.")
         with self.db.transaction() as c:
             for position, question in enumerate(questions, start=1):
                 _insert_question(c, session_id, position, question)
-            c.run("UPDATE sessions SET status = 'active' WHERE id = ?", session_id)
+            c.run(
+                "UPDATE sessions SET status = 'active', resume_checks = ? WHERE id = ?", dumps(checks), session_id
+            )
+
+    def _from_gaps(self, owner: str, session: dict, maker: QuestionMaker) -> list[Question]:
+        gaps = self.gaps.to_ask(owner, session["project_id"])
+        wordings = {gap["id"]: self.gaps.earlier_wordings(owner, gap["id"]) for gap in gaps}
+        return gap_questions(maker, gaps, wordings, session["role"], session["level"])
 
     def _common(self, session: dict, maker: QuestionMaker, checker: RepeatChecker) -> list[Question]:
         """Two common questions this project has not answered yet."""
@@ -207,10 +224,20 @@ class SessionService:
         }
 
 
+def _mix(code: list[Question], special: list[Question]) -> list[Question]:
+    """Spread gap and resume questions between the code questions."""
+    mixed, special = [], list(special)
+    for i, question in enumerate(code):
+        mixed.append(question)
+        if special and i % 2 == 0:
+            mixed.append(special.pop(0))
+    return mixed + special
+
+
 def _insert_question(c: Connection, session_id: int, position: int, question: Question) -> int:
     return c.insert(
         "questions", session_id=session_id, position=position, kind=question.kind, text=question.text,
         area=question.area, topic=question.topic, source_ref=dumps(question.source_ref),
-        expected_points=dumps(question.expected_points),
+        expected_points=dumps(question.expected_points), gap_id=question.gap_id,
     )  # fmt: skip
 

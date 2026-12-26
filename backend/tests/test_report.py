@@ -23,7 +23,7 @@ def test_counts():
 
 
 def reply(**changes):
-    return ReportText(**({"summary": "Good start.", "did_well": [], "improve": [], "next_step": "Read store.py."} | changes))
+    return ReportText(**({"summary": "Good start.", "did_well": [], "improve": [], "safer_wordings": [], "next_step": "Read store.py."} | changes))
 
 
 def test_quotes_must_be_real():

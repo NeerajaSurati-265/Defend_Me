@@ -94,5 +94,29 @@ class FakeProvider:
                  "practice_question": f"Explain this again in more detail: {a['question']}"}
                 for a in weak
             ][:3],
+            "safer_wordings": [
+                {"line_number": i, "wording": "Fake wording: worked on " + risk["bullet"].split()[-1]}
+                for i, risk in enumerate(facts["risks"], start=1)
+            ],
             "next_step": "Fake task: pick one question from this report and answer it aloud.",
         }  # fmt: skip
+
+    def _reword(self, facts: dict) -> dict:
+        return {"questions": [
+            {"gap_number": i, "text": f"Second look, try {len(facts['wordings'][gap['id']])}: how would you teach {gap['topic']}?"}
+            for i, gap in enumerate(facts["gaps"], start=1)
+        ]}  # fmt: skip
+
+    def _resume(self, facts: dict) -> dict:
+        """Says a line is supported when one of its longer words is in the code."""
+        items = []
+        for i, piece in facts["found"].items():
+            words = [w for w in re.findall(r"[A-Za-z]{5,}", facts["bullets"][i]) if w.lower() in piece.text.lower()]
+            items.append({
+                "bullet_number": i + 1, "supported": bool(words), "path": piece.path if words else "",
+                "start_line": piece.start if words else 0, "end_line": min(piece.start + 19, piece.end) if words else 0,
+                "question": f"Your resume mentions {words[0]}. How does it work here?" if words else "",
+                "area": "Code knowledge", "topic": f"resume {words[0]}" if words else "",
+                "expected_points": ["What it does", "Where it is used"] if words else [],
+            })  # fmt: skip
+        return {"items": items}

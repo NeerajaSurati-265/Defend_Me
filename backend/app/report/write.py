@@ -27,10 +27,16 @@ class Improve(BaseModel):
     practice_question: str
 
 
+class SaferWording(BaseModel):
+    line_number: int
+    wording: str
+
+
 class ReportText(BaseModel):
     summary: str
     did_well: list[DidWell]
     improve: list[Improve]
+    safer_wordings: list[SaferWording]
     next_step: str
 
 
@@ -44,40 +50,76 @@ No scores, no percentages, and never say whether they will get a job or pass an 
 fewer). what_went_wrong: about that answer only. why_it_matters: why an interviewer would care. \
 practice_question: one new question on the same topic.
 - next_step: one small task for tomorrow, under an hour, about the most important gap.
+- safer_wordings: one for each line in resume_lines_at_risk (empty list if there are none). Rewrite it so \
+that the student can defend it: smaller claims, no new facts or numbers.
 question_number is the number at the start of each answer."""
 
 
-def write_report(llm: LLMClient, session: dict, answers: list[dict]) -> dict:
+def write_report(llm: LLMClient, session: dict, answers: list[dict], risks: list[dict]) -> dict:
     text = "\n\n".join(
         f"{a['position']}. [{a['verdict']}] Area: {a['area']}\nQuestion: {a['question'][:300]}\n"
         f"Answer: {mask(a['text'])[:500]}\nReason for the verdict: {a['reason'][:250]}"
         for a in answers
     )
+    data = {"answers": text}
+    if risks:
+        data["resume_lines_at_risk"] = "\n".join(
+            f"{i}. {mask(risk['bullet'])} (Problem: {RISK_TEXT[risk['problem']]})" for i, risk in enumerate(risks, start=1)
+        )
     reply = llm.ask(
         LLMRequest(
             purpose="report",
             system=PROMPT.format(role=ROLES[session["role"]], level=LEVELS[session["level"]]),
-            data={"answers": text},
+            data=data,
             reply=ReportText,
             max_output_tokens=2_400,
-            facts={"answers": answers},
+            facts={"answers": answers, "risks": risks},
         ),
         ReportText,
         session["id"],
         MAX_WAIT,
     )
-    return check_report(reply, answers)
+    return check_report(reply, answers, risks)
 
 
-def check_report(reply: ReportText, answers: list[dict]) -> dict:
+def check_report(reply: ReportText, answers: list[dict], risks: list[dict] = []) -> dict:
     by_number = {a["position"]: a for a in answers}
     evidence = "\n".join(f"{a['question']} {a['text']}" for a in answers)
     return {
         "summary": honest(supported(reply.summary, evidence, most=3)) or plain_summary(answers),
         "did_well": _did_well(reply.did_well, by_number),
         "improve": _improve(reply.improve, answers, by_number),
+        "resume": _safer(reply.safer_wordings, risks),
         "next_step": honest(reply.next_step) or _plain_next_step(answers),
     }
+
+
+RISK_TEXT = {
+    "no_code": "No code for this line was found in the files that were read.",
+    "not_defended": "You could not fully defend this line.",
+}
+
+
+def resume_risks(checks: list[dict], answers: list[dict]) -> list[dict]:
+    """Resume lines without code behind them, or whose question did not get a clear answer."""
+    risks = []
+    for check in checks:
+        answer = next((a for a in answers if a["kind"] == "resume" and a["topic"] == check["topic"]), None)
+        if check["status"] == "not_found":
+            risks.append({"bullet": check["bullet"], "problem": "no_code", "position": None})
+        elif answer and answer["verdict"] != "Clear":
+            risks.append({"bullet": check["bullet"], "problem": "not_defended", "position": answer["position"]})
+    return risks
+
+
+def _safer(wordings: list[SaferWording], risks: list[dict]) -> list[dict]:
+    """Every risky line, with a new wording only if it adds no new numbers."""
+    by_line = {item.line_number: item.wording for item in wordings}
+    return [
+        risk | {"reason": RISK_TEXT[risk["problem"]],
+                "safer_wording": supported(by_line.get(i, ""), risk["bullet"]) or None}
+        for i, risk in enumerate(risks, start=1)
+    ]  # fmt: skip
 
 
 def _did_well(points: list[DidWell], by_number: dict[int, dict]) -> list[dict]:

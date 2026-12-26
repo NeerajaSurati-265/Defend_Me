@@ -15,6 +15,7 @@ from .llm.client import LLMClient
 from .llm.fake import FakeProvider
 from .llm.limits import RateLimiter
 from .llm.openai_compat import OpenAICompatibleProvider
+from .memory.gaps import GapService
 from .report.service import ReportService
 from .repo.fetch import Fetcher, fetch_repo
 from .repo.service import ProjectService
@@ -36,7 +37,8 @@ def create_app(
         model=settings.llm_model if settings.mode == "real" else "fake",
     )
     app.state.projects = ProjectService(db, fetch)
-    app.state.sessions = SessionService(db, llm, app.state.projects)
+    app.state.gaps = GapService(db)
+    app.state.sessions = SessionService(db, llm, app.state.projects, app.state.gaps)
     app.state.answers = AnswerService(db, llm)
     app.state.reports = ReportService(db, llm, app.state.sessions)
 

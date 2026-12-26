@@ -35,7 +35,7 @@ SAME_TEXT = 0.7
 SAME_TOPIC = 0.6
 
 
-def _same_place(a: dict | None, b: dict | None) -> bool:
+def same_place(a: dict | None, b: dict | None) -> bool:
     if not a or not b or a.get("path") is None or a.get("path") != b.get("path"):
         return False
     return a["start"] <= b["end"] and b["start"] <= a["end"]
@@ -50,7 +50,7 @@ class RepeatChecker:
     def is_repeat(self, question: Question) -> bool:
         return any(
             _same_text(question.text, text)
-            or (_same_place(question.source_ref, source) and similarity(question.topic, topic) >= SAME_TOPIC)
+            or (same_place(question.source_ref, source) and similarity(question.topic, topic) >= SAME_TOPIC)
             for text, topic, source in self._asked
         )
 
@@ -59,7 +59,7 @@ class RepeatChecker:
 
     def times_asked(self, path: str, start: int, end: int) -> int:
         place = {"path": path, "start": start, "end": end}
-        return sum(_same_place(place, source) for _, _, source in self._asked)
+        return sum(same_place(place, source) for _, _, source in self._asked)
 
     def short_list(self, limit: int = 25) -> list[str]:
         """The newest questions, shortened, for the model to avoid."""

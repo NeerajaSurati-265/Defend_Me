@@ -13,12 +13,13 @@ class NewSession(BaseModel):
     project_id: int
     role: Role
     level: Level
+    resume_text: str = Field(default="", max_length=5_000)
 
 
 @router.post("")
 def create_session(body: NewSession, owner: Owner, request: Request, background: BackgroundTasks) -> dict:
     sessions = request.app.state.sessions
-    session_id = sessions.create(owner, body.project_id, body.role, body.level)
+    session_id = sessions.create(owner, body.project_id, body.role, body.level, body.resume_text)
     background.add_task(sessions.prepare, owner, session_id)
     return {"id": session_id}
 
