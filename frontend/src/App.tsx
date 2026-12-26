@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router";
 import { Shell } from "./components/Shell";
 import { Home } from "./pages/Home";
+import { Interview } from "./pages/Interview";
 import { NewProject } from "./pages/NewProject";
 import { ProjectPage } from "./pages/ProjectPage";
 
@@ -11,6 +12,7 @@ export function App() {
         <Route index element={<Home />} />
         <Route path="new" element={<NewProject />} />
         <Route path="projects/:id" element={<ProjectPage />} />
+        <Route path="interviews/:id" element={<Interview />} />
         <Route
           path="*"
           element={

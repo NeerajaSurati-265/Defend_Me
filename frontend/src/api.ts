@@ -52,3 +52,27 @@ export interface ProjectSummary {
 export interface Project extends ProjectSummary {
   file_map: { files: MappedFile[]; skipped: Record<string, number>; languages: string[] };
 }
+
+export type Role = "ai" | "backend" | "devops" | "fullstack";
+export type Level = "simple" | "medium" | "high";
+
+export const ROLES: Record<Role, string> = {
+  ai: "AI / GenAI",
+  backend: "Backend",
+  devops: "DevOps / Cloud",
+  fullstack: "Full stack",
+};
+export const LEVELS: Record<Level, string> = { simple: "Simple", medium: "Medium", high: "High" };
+
+export interface Session {
+  id: number;
+  project_id: number;
+  project_name: string;
+  role: Role;
+  level: Level;
+  status: "preparing" | "failed" | "active" | "completed";
+  error: string | null;
+  retry_at: string | null;
+  created_at: string;
+  questions: { id: number; position: number; kind: string; text: string }[];
+}

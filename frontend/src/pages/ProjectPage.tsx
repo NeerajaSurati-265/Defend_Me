@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import type { Project } from "../api";
 import { FileMap } from "../components/FileMap";
+import { InterviewForm } from "../components/InterviewForm";
 import { Section } from "../components/Section";
 import { Problem, Working } from "../components/States";
 import { useLoad } from "../components/useLoad";
@@ -22,6 +23,9 @@ export function ProjectPage() {
           </a>
         </p>
       </div>
+      <Section title="New interview">
+        <InterviewForm projectId={project.id} />
+      </Section>
       <Section title="Files">
         <FileMap map={project.file_map} />
       </Section>
