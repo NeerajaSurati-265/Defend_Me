@@ -62,7 +62,7 @@ class ReportService:
     def view(self, owner: str, session_id: int) -> dict:
         session = self.sessions.row(owner, session_id)
         report = self.db.one("SELECT * FROM reports WHERE session_id = ?", session_id)
-        tokens = self.db.one("SELECT SUM(tokens) AS n FROM llm_usage WHERE session_id = ?", session_id)
+        tokens = self.db.one("SELECT SUM(prompt_tokens + completion_tokens) AS n FROM llm_usage WHERE session_id = ?", session_id)
         return {
             "session_id": session_id,
             "project_id": session["project_id"],

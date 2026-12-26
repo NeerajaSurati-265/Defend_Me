@@ -1,3 +1,5 @@
+import ast
+
 import pytest
 
 from app.config import Settings, load_settings
@@ -52,9 +54,12 @@ def test_opening_a_database_twice_keeps_the_data(tmp_path):
 def test_only_db_module_imports_the_database_driver():
     from app.config import ROOT
 
-    users = [
-        path.name
-        for path in (ROOT / "backend" / "app").rglob("*.py")
-        if "import sqlite3" in path.read_text()
-    ]
-    assert users == ["db.py"]
+    users = set()
+    for path in (ROOT / "backend" / "app").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            names = [alias.name for alias in node.names] if isinstance(node, ast.Import) else []
+            if isinstance(node, ast.ImportFrom):
+                names = [node.module or ""]
+            if any(name.split(".")[0] in ("sqlite3", "libsql", "libsql_client") for name in names):
+                users.add(path.name)
+    assert users == {"db.py"}

@@ -21,6 +21,7 @@ from .memory.gaps import GapService
 from .report.service import ReportService
 from .repo.fetch import Fetcher, fetch_repo
 from .repo.service import ProjectService
+from .sample import fill_with_samples
 
 
 def create_app(
@@ -45,6 +46,8 @@ def create_app(
     app.state.daily = DailyService(db, app.state.gaps)
     app.state.growth = GrowthService(db, app.state.projects, app.state.gaps)
     app.state.reports = ReportService(db, llm, app.state.sessions)
+    if settings.mode == "sample":
+        fill_with_samples(db, app.state.projects, app.state.sessions, app.state.answers, app.state.reports)
 
     @app.exception_handler(UserError)
     def show_user_error(request: Request, error: UserError) -> JSONResponse:

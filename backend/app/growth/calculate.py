@@ -62,7 +62,8 @@ def to_improve(counts: dict, target: int) -> dict:
         for a in counts["areas"]
         if a["total"] > a["clear"]
     ]
-    behind.sort(key=lambda a: (-a["not_clear"], -a["gap"], a["total"]))
+    # The largest share of unclear answers first. Counts are shown, never the share.
+    behind.sort(key=lambda a: (-a["not_clear"] / a["total"], -a["not_clear"], -a["gap"]))
     return {
         "clear": counts["all"]["clear"],
         "more_needed": max(target - counts["all"]["clear"], 0),
