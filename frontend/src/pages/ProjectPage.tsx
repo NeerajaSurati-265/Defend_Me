@@ -1,0 +1,30 @@
+import { useParams } from "react-router";
+import type { Project } from "../api";
+import { FileMap } from "../components/FileMap";
+import { Section } from "../components/Section";
+import { Problem, Working } from "../components/States";
+import { useLoad } from "../components/useLoad";
+
+export function ProjectPage() {
+  const { id } = useParams();
+  const { data: project, error, reload } = useLoad<Project>(`/projects/${id}`);
+  if (error) return <Problem message={error} onRetry={reload} />;
+  if (!project) return <Working>Loading the project</Working>;
+  return (
+    <div className="stack-lg">
+      <title>{`${project.name} · Defend It`}</title>
+      <div className="stack">
+        <h1>{project.name}</h1>
+        <p className="soft">
+          {project.file_map.languages.slice(0, 4).join(", ") || "No code found"}, read at commit{" "}
+          <a href={`${project.repo_url}/tree/${project.commit_sha}`}>
+            <code>{project.commit_sha.slice(0, 7)}</code>
+          </a>
+        </p>
+      </div>
+      <Section title="Files">
+        <FileMap map={project.file_map} />
+      </Section>
+    </div>
+  );
+}

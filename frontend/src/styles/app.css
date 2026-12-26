@@ -330,3 +330,43 @@ textarea {
     animation: none;
   }
 }
+
+/* Lists */
+.list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.list > li:first-child {
+  padding-top: 0;
+}
+.list > li:last-child {
+  border-bottom: 0;
+}
+.list-main {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.file-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.file-list code {
+  overflow-wrap: anywhere;
+}
+summary {
+  width: fit-content;
+  padding: var(--space-2) 0;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}

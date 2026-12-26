@@ -32,3 +32,23 @@ export interface Health {
   status: string;
   mode: "fake" | "real" | "sample";
 }
+
+export interface MappedFile {
+  path: string;
+  lines: number;
+  kind: "entry" | "core" | "config" | "test" | "docs" | "other";
+  language: string | null;
+  read: boolean;
+}
+
+export interface ProjectSummary {
+  id: number;
+  repo_url: string;
+  name: string;
+  commit_sha: string;
+  updated_at: string;
+}
+
+export interface Project extends ProjectSummary {
+  file_map: { files: MappedFile[]; skipped: Record<string, number>; languages: string[] };
+}

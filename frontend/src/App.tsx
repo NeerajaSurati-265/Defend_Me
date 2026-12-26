@@ -1,12 +1,16 @@
 import { Route, Routes } from "react-router";
 import { Shell } from "./components/Shell";
 import { Home } from "./pages/Home";
+import { NewProject } from "./pages/NewProject";
+import { ProjectPage } from "./pages/ProjectPage";
 
 export function App() {
   return (
     <Routes>
       <Route element={<Shell />}>
         <Route index element={<Home />} />
+        <Route path="new" element={<NewProject />} />
+        <Route path="projects/:id" element={<ProjectPage />} />
         <Route
           path="*"
           element={

@@ -44,6 +44,9 @@ export function Shell() {
                 Home
               </NavLink>
             </li>
+            <li>
+              <NavLink to="/new">Interview</NavLink>
+            </li>
           </ul>
         </nav>
         <button
