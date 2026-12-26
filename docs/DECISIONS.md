@@ -56,3 +56,12 @@ Not used: an ORM (the SQL is small), a chart library (one simple line chart), a 
 - **Common questions are hand-written:** 14 shared and 6 per role. When a project has used them all, the AI writes new ones.
 - **When the AI gives too few good questions**, templates built from real function names fill the gap.
 - **Preparing runs in the background** in the same process. If the app stops, the interview shows "Try again" after a restart. A job queue would be too much for one user.
+
+## M3
+
+- **Answers are saved first, then judged.** If the AI limit is reached, the answer waits as "pending" and can be judged later.
+- **The first submitted answer counts.** Sending again returns the same result, so a double click costs nothing.
+- **Only the current question is sent to the browser.** Later questions, sources and expected points cannot be read early.
+- **"Clear" needs at least one expected point covered.** Otherwise plain code changes it to "Partly clear".
+- **Sentences with unknown numbers are removed** from recommended answers. A number must appear in my answer, the question or the code. This does not catch invented facts without numbers.
+- **The menu is hidden during an interview** to keep distractions away. "Leave and continue later" is always there.

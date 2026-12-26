@@ -30,10 +30,12 @@ How to check: `cd backend && uv run pytest`, `cd frontend && npm test && npm run
 - [x] Generation, verification, unused-question cache, no repeats, plain-code templates as a backup
 - [x] Setup form with role and level, background preparing with "continue later"
 
-## M3: Interview
+## M3: Interview (done)
 
-- [ ] Answer, verdict, recommended answer, resume later
-- [ ] Interview and feedback screens
+- [x] Answers saved before the AI is called, judged one at a time, safe to retry
+- [x] Verdict, reason, source and recommended answer in one AI call
+- [x] Interview and feedback screens, drafts kept on reload, Ctrl+Enter to submit
+- [x] Full fake-AI interview checked in a browser, including a reload midway
 
 ## M4: Report
 
