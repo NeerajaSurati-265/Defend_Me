@@ -2,7 +2,7 @@
 
 import json
 
-from ..db import Database, DuplicateRow, iso, now
+from ..db import Database, DuplicateRow, dumps, iso, now
 from ..errors import NotFound, UserError
 from ..llm.base import LimitReached, LLMError
 from ..llm.client import LLMClient
@@ -49,7 +49,7 @@ class AnswerService:
         try:
             result = judge(
                 self.llm, question=row, source=json.loads(row["source_ref"]), points=json.loads(row["expected_points"]),
-                answer=row["answer_text"], role=row["role"], level=row["level"], session_id=row["session_id"],
+                answer=row["answer_text"], input_mode=row["input_mode"], role=row["role"], level=row["level"], session_id=row["session_id"],
             )  # fmt: skip
         except LLMError as error:
             self._release(row["answer_id"])
@@ -64,9 +64,10 @@ class AnswerService:
     def _save(self, row: dict, result: dict) -> None:
         with self.db.transaction() as c:
             c.run(
-                """UPDATE answers SET status = 'judged', verdict = ?, reason = ?, recommended_answer = ?, judged_at = ?
-                   WHERE id = ?""",
-                result["verdict"], result["reason"], result["recommended_answer"], now(), row["answer_id"],
+                """UPDATE answers SET status = 'judged', verdict = ?, reason = ?, recommended_answer = ?,
+                   clarity_notes = ?, judged_at = ? WHERE id = ?""",
+                result["verdict"], result["reason"], result["recommended_answer"], dumps(result["clarity"]), now(),
+                row["answer_id"],
             )  # fmt: skip
             record_verdict(c, row["project_id"], row, result["verdict"])
             left = c.one(
@@ -91,7 +92,7 @@ class AnswerService:
     def _question(self, owner: str, question_id: int) -> dict:
         row = self.db.one(
             """SELECT q.*, s.project_id, s.role, s.level, s.status AS session_status, a.id AS answer_id, a.text AS answer_text,
-                      a.status AS answer_status, a.verdict, a.reason, a.recommended_answer, a.input_mode
+                      a.status AS answer_status, a.verdict, a.reason, a.recommended_answer, a.clarity_notes, a.input_mode
                FROM questions q
                JOIN sessions s ON s.id = q.session_id
                JOIN projects p ON p.id = s.project_id
@@ -123,6 +124,7 @@ def answer_view(row: dict) -> dict:
         "reason": row["reason"] if judged else None,
         "recommended_answer": row["recommended_answer"] if judged else None,
         "source": json.loads(row["source_ref"]) if judged else None,
+        "clarity": json.loads(row["clarity_notes"] or "null") if judged else None,
         "error": None,
         "retry_at": None,
     }

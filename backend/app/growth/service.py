@@ -1,5 +1,7 @@
 """Load saved answers for one project, role and level, and hand them to the calculations."""
 
+import json
+
 from ..db import Database
 from ..errors import UserError
 from ..interview.common import WALKTHROUGH
@@ -39,6 +41,7 @@ class GrowthService:
         )  # fmt: skip
         by_session: dict[int, list[dict]] = {}
         for row in rows:
+            row["clarity"] = json.loads(row["clarity_notes"] or "null")
             by_session.setdefault(row["session_id"], []).append(row)
         interviews = [
             {"id": session_id, "date": answers[0]["completed_at"], "counts": count_results(answers)}

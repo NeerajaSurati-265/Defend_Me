@@ -83,7 +83,7 @@ class ReportService:
     def answers(self, session_id: int) -> list[dict]:
         """Judged answers of an interview whose owner was already checked."""
         rows = self.db.all(
-            """SELECT q.*, a.text AS answer_text, a.status AS answer_status, a.verdict, a.reason, a.recommended_answer
+            """SELECT q.*, a.text AS answer_text, a.status AS answer_status, a.verdict, a.reason, a.recommended_answer, a.clarity_notes
                FROM questions q JOIN answers a ON a.question_id = q.id
                WHERE q.session_id = ? AND a.status = 'judged' ORDER BY q.position""",
             session_id,

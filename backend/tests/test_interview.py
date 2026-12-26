@@ -83,7 +83,10 @@ def test_interview_continues_after_a_restart(settings, github, client, project):
 
 
 def test_clear_needs_at_least_one_expected_point():
-    judgement = Judgement(covered_points=[], verdict="Clear", reason="", recommended_answer="")
+    judgement = Judgement(
+        covered_points=[], verdict="Clear", reason="", recommended_answer="",
+        clarity={"starts_with_point": True, "easy_to_follow": True, "fixes": [], "clearer_version": ""},
+    )  # fmt: skip
     assert checked_verdict(judgement, 3) == "Partly clear"
     assert checked_verdict(judgement.model_copy(update={"covered_points": [9]}), 3) == "Partly clear"
     assert checked_verdict(judgement.model_copy(update={"covered_points": [2]}), 3) == "Clear"

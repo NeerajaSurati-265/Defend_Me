@@ -37,6 +37,7 @@ class ReportText(BaseModel):
     did_well: list[DidWell]
     improve: list[Improve]
     safer_wordings: list[SaferWording]
+    english_habit: str
     next_step: str
 
 
@@ -49,6 +50,8 @@ No scores, no percentages, and never say whether they will get a job or pass an 
 - improve: the 3 most important of the answers marked Gap or Partly clear, Gap first (fewer if there are \
 fewer). what_went_wrong: about that answer only. why_it_matters: why an interviewer would care. \
 practice_question: one new question on the same topic.
+- english_habit: one or two sentences on the one speaking habit to fix first, based on the "How it was said" \
+notes. Never mention accent or count filler words. If nothing needs fixing, say what to keep doing.
 - next_step: one small task for tomorrow, under an hour, about the most important gap.
 - safer_wordings: one for each line in resume_lines_at_risk (empty list if there are none). Rewrite it so \
 that the student can defend it: smaller claims, no new facts or numbers.
@@ -58,7 +61,7 @@ question_number is the number at the start of each answer."""
 def write_report(llm: LLMClient, session: dict, answers: list[dict], risks: list[dict]) -> dict:
     text = "\n\n".join(
         f"{a['position']}. [{a['verdict']}] Area: {a['area']}\nQuestion: {a['question'][:300]}\n"
-        f"Answer: {mask(a['text'])[:500]}\nReason for the verdict: {a['reason'][:250]}"
+        f"Answer: {mask(a['text'])[:500]}\nReason for the verdict: {a['reason'][:250]}\n{_how_it_was_said(a['clarity'])}"
         for a in answers
     )
     data = {"answers": text}
@@ -82,6 +85,14 @@ def write_report(llm: LLMClient, session: dict, answers: list[dict], risks: list
     return check_report(reply, answers, risks)
 
 
+def _how_it_was_said(clarity: dict | None) -> str:
+    if clarity is None:
+        return "How it was said: too short to judge"
+    point = "started with the point" if clarity["starts_with_point"] else "did not start with the point"
+    follow = "easy to follow" if clarity["easy_to_follow"] else "hard to follow"
+    return f"How it was said: {point}, {follow}"
+
+
 def check_report(reply: ReportText, answers: list[dict], risks: list[dict] = []) -> dict:
     by_number = {a["position"]: a for a in answers}
     evidence = "\n".join(f"{a['question']} {a['text']}" for a in answers)
@@ -90,6 +101,7 @@ def check_report(reply: ReportText, answers: list[dict], risks: list[dict] = [])
         "did_well": _did_well(reply.did_well, by_number),
         "improve": _improve(reply.improve, answers, by_number),
         "resume": _safer(reply.safer_wordings, risks),
+        "english_habit": honest(reply.english_habit) or _plain_habit(answers),
         "next_step": honest(reply.next_step) or _plain_next_step(answers),
     }
 
@@ -179,6 +191,19 @@ def is_quote(quote: str, answer: str) -> bool:
 def plain_summary(answers: list[dict]) -> str:
     clear = sum(a["verdict"] == "Clear" for a in answers)
     return f"You gave a clear answer to {clear} of {len(answers)} questions. The points below show where to work next."
+
+
+def _plain_habit(answers: list[dict]) -> str:
+    notes = [a["clarity"] for a in answers if a.get("clarity")]
+    if not notes:
+        return "Your answers were too short to judge. Aim for three or four sentences."
+    late = sum(not n["starts_with_point"] for n in notes)
+    hard = sum(not n["easy_to_follow"] for n in notes)
+    if late == hard == 0:
+        return "Keep starting with the point and using short sentences."
+    if late >= hard:
+        return "Start with the point. Answer the question in your first sentence, then explain."
+    return "Use shorter sentences. Say one idea, stop, then say the next."
 
 
 def _plain_next_step(answers: list[dict]) -> str:

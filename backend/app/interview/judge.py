@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from ..llm.base import LLMRequest
 from ..llm.client import LLMClient
 from ..repo.mask import mask
+from .clarity import Clarity, check_clarity, clarity_prompt
 from .levels import LEVELS, ROLES
 
 Verdict = Literal["Clear", "Partly clear", "Gap"]
@@ -20,6 +21,7 @@ class Judgement(BaseModel):
     verdict: Verdict
     reason: str
     recommended_answer: str
+    clarity: Clarity
 
 
 PROMPT = """
@@ -38,8 +40,8 @@ experience is needed and the student gave none, write what they should describe,
 
 
 def judge(
-    llm: LLMClient, *, question: dict, source: dict | None, points: list[str], answer: str, role: str, level: str,
-    session_id: int,
+    llm: LLMClient, *, question: dict, source: dict | None, points: list[str], answer: str, input_mode: str,
+    role: str, level: str, session_id: int,
 ) -> dict:  # fmt: skip
     data = {
         "question": question["text"],
@@ -51,10 +53,10 @@ def judge(
     result = llm.ask(
         LLMRequest(
             purpose="judge",
-            system=PROMPT.format(role=ROLES[role], level=LEVELS[level]),
+            system=PROMPT.format(role=ROLES[role], level=LEVELS[level]) + clarity_prompt(input_mode),
             data=data,
             reply=Judgement,
-            max_output_tokens=1_800,
+            max_output_tokens=2_300,
             shrinkable=("code",) if source else (),
             facts={"answer": answer, "points": points, "question": question["text"]},
         ),
@@ -67,6 +69,7 @@ def judge(
         "verdict": checked_verdict(result, len(points)),
         "reason": result.reason.strip(),
         "recommended_answer": supported(result.recommended_answer, evidence) or NO_ANSWER,
+        "clarity": check_clarity(result.clarity, answer, supported),
     }
 
 

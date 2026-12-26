@@ -76,6 +76,12 @@ class FakeProvider:
             "reason": reasons[verdict],
             "recommended_answer": f"This is a fake recommended answer. You began with: {first}. "
             f"A full answer would also cover this: {facts['points'][-1].lower()}.",
+            "clarity": {
+                "starts_with_point": not facts["answer"].lower().startswith(("so ", "well", "basically")),
+                "easy_to_follow": max(len(s.split()) for s in re.split(r"[.!?]", facts["answer"])) <= 30,
+                "fixes": [{"original": "kind of", "better": "partly", "why": "Fake note: it sounds unsure."}],
+                "clearer_version": f"Fake clearer version. {facts['answer'].strip()}",
+            },
         }
 
     def _report(self, facts: dict) -> dict:
@@ -98,6 +104,7 @@ class FakeProvider:
                 {"line_number": i, "wording": "Fake wording: worked on " + risk["bullet"].split()[-1]}
                 for i, risk in enumerate(facts["risks"], start=1)
             ],
+            "english_habit": "Fake note: start with the point, then explain.",
             "next_step": "Fake task: pick one question from this report and answer it aloud.",
         }  # fmt: skip
 

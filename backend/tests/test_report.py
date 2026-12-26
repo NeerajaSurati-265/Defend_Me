@@ -9,7 +9,7 @@ from .helpers import CLEAR, GAP, PARTLY, interview, start
 
 def made(position, verdict, text="I used SQLite because it needs no server to run.", area="Code knowledge"):
     return {"position": position, "verdict": verdict, "text": text, "area": area, "question": f"Question {position}?",
-            "reason": f"Reason {position}."}  # fmt: skip
+            "reason": f"Reason {position}.", "clarity": None}  # fmt: skip
 
 
 def test_counts():
@@ -23,7 +23,7 @@ def test_counts():
 
 
 def reply(**changes):
-    return ReportText(**({"summary": "Good start.", "did_well": [], "improve": [], "safer_wordings": [], "next_step": "Read store.py."} | changes))
+    return ReportText(**({"summary": "Good start.", "did_well": [], "improve": [], "safer_wordings": [], "english_habit": "", "next_step": "Read store.py."} | changes))
 
 
 def test_quotes_must_be_real():
