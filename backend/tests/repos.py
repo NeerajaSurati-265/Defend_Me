@@ -3,6 +3,7 @@
 import io
 import tarfile
 
+from app.live.fetch import Page, PageUnavailable
 from app.repo.fetch import read_archive
 
 COMMIT_A = "a" * 40
@@ -116,3 +117,17 @@ class FakeGitHub:
         result = read_archive(io.BytesIO(archive(self.files, self.commit)), known_commit)
         self.full_reads += result is not None
         return result
+
+
+class FakeWeb:
+    """Stands in for fetch_page. Unknown pages can't be read."""
+
+    def __init__(self):
+        self.pages: dict[str, Page] = {}
+        self.asked: list[tuple[str, str | None]] = []
+
+    def __call__(self, url, allowed_host=None):
+        self.asked.append((url, allowed_host))
+        if url not in self.pages:
+            raise PageUnavailable("This page could not be reached.")
+        return self.pages[url]

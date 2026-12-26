@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 
-from .repos import FakeGitHub
+from .repos import FakeGitHub, FakeWeb
 
 
 @pytest.fixture(autouse=True)
@@ -30,8 +30,13 @@ def github():
 
 
 @pytest.fixture
-def app(settings, github):
-    return create_app(settings, fetch=github)
+def web():
+    return FakeWeb()
+
+
+@pytest.fixture
+def app(settings, github, web):
+    return create_app(settings, fetch=github, read_page=web)
 
 
 @pytest.fixture

@@ -97,3 +97,16 @@ Not used: an ORM (the SQL is small), a chart library (one simple line chart), a 
 - **For voice answers the AI is told to ignore punctuation and misheard words.** Any edit by hand still counts as a voice answer.
 - **`clarity_notes` holds JSON**, because the check has several parts and is always read as a whole.
 - **Voice uses only the browser's own recogniser.** The browser may send audio to its maker's service, and the screen says so. This app never receives audio.
+
+## M7
+
+- **Only a "Partly clear" answer gets a follow-up.** "I don't know" is already a gap, and pushing on it teaches nothing.
+- **Feedback is hidden until the last follow-up is answered**, because the reason would give away what is missing. The final verdict covers everything said.
+- **A follow-up is written in the same AI call as the verdict.** Each one adds one more call, so a High interview can need up to 30 judge calls out of 100 a day.
+- **Follow-ups belong to their question**, so an interview always counts 10 results.
+- **Docs questions leave room for at least one new code question.** With 3 gaps and 2 resume questions there is 1 docs question, not 2.
+- **The model sees only the part of a docs page that shares most words with the code.** Its question must quote that part word for word, or plain code throws it away.
+- **Some libraries are missing from the list** because their docs moved to another site or need scripts to show text (for example OpenAI and pandas). They are skipped, as the brief says.
+- **The live page is read once, when the repo is read.** At most 1,500 characters are kept, with keys and personal data hidden. Leaving the field empty removes it.
+- **Only ports 80 and 443 are allowed** for web pages.
+- **The web fetcher looks up the address itself, checks it, and connects to that exact address**, while still checking the certificate for the real name. No extra dependency was needed.

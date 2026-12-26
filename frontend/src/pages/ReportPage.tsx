@@ -243,6 +243,14 @@ function ReadThis({ answer }: { answer?: Answer }) {
           <code>{answer.source.path}</code>
         </a>
         , lines {answer.source.start} to {answer.source.end}
+        {answer.source.docs && (
+          <>
+            {" and the "}
+            <a href={answer.source.docs.url} target="_blank" rel="noreferrer">
+              {answer.source.docs.library} docs
+            </a>
+          </>
+        )}
       </dd>
     </>
   );

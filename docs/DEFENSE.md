@@ -122,3 +122,21 @@ The main design decisions for each milestone, the alternatives, and 3 interview 
 3. Why don't you report how many times someone said "um"?
 
 *My answers:*
+
+## M7: Startup Grill
+
+**Decisions**
+
+1. Look up the address, check it, then connect to that same address. *Alternative:* check the host name, then let the HTTP library connect.
+2. Use a fixed list of docs pages. *Alternative:* search the web for each library.
+3. Make the AI quote the docs, and check the quote with plain code. *Alternative:* trust its summary.
+4. Hide the verdict until the follow-ups are answered. *Alternative:* show it at once and let me improve the answer.
+5. Keep follow-ups inside their question. *Alternative:* count each one as a question.
+
+**Questions**
+
+1. A URL has a public address when you check it and a private one a second later. What stops the attack?
+2. Your docs list has 33 libraries. What happens when a project uses one that is not on it, and why not guess?
+3. How do you choose which part of a long docs page to send, and when does that choice go wrong?
+
+*My answers:*

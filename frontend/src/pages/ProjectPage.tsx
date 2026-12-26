@@ -24,6 +24,15 @@ export function ProjectPage() {
             <code>{project.commit_sha.slice(0, 7)}</code>
           </a>
         </p>
+        {project.live_url && (
+          <p className="soft small">
+            Live app:{" "}
+            <a href={project.live_url} target="_blank" rel="noreferrer">
+              {project.live_url.replace(/^https?:\/\//, "")}
+            </a>
+            {project.live_note && `. ${project.live_note}`}
+          </p>
+        )}
       </div>
       <Section title="New interview">
         <InterviewForm projectId={project.id} />

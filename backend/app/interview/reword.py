@@ -91,11 +91,16 @@ def plain_wording(topic: str, earlier: list[str]) -> str:
 
 
 def relocate(maker: QuestionMaker, source: dict | None) -> tuple[bool, dict | None]:
+    found, moved = _find_code(maker, source)
+    if moved and source and "docs" in source:  # a docs question keeps its docs page
+        moved |= {"type": "docs", "docs": source["docs"]}
+    return found, moved
+
+
+def _find_code(maker: QuestionMaker, source: dict | None) -> tuple[bool, dict | None]:
     """Find a gap's code in the newest commit, because lines move. (False, None) if it is gone."""
     if source is None:
         return True, None
-    if source["type"] != "code":
-        return True, source
     content = maker.files.get(source["path"])
     if content is None:
         return False, None

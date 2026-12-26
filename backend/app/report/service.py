@@ -5,6 +5,7 @@ import json
 from ..db import Database, dumps, iso, now
 from ..errors import UserError
 from ..interview.answers import answer_view
+from ..interview.follow_ups import attach
 from ..interview.sessions import SessionService
 from ..llm.base import LimitReached, LLMError
 from ..llm.client import LLMClient
@@ -88,7 +89,7 @@ class ReportService:
                WHERE q.session_id = ? AND a.status = 'judged' ORDER BY q.position""",
             session_id,
         )
-        return [answer_view(row) for row in rows]
+        return [answer_view(row) for row in attach(self.db, rows)]
 
     def history(self, owner: str, project_id: int | None = None) -> list[dict]:
         rows = self.db.all(

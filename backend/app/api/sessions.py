@@ -47,6 +47,15 @@ def answer_question(question_id: int, body: NewAnswer, owner: Owner, request: Re
     return request.app.state.answers.submit(owner, question_id, body.text, body.input_mode)
 
 
+class FollowUpAnswer(NewAnswer):
+    follow_up_id: int
+
+
+@router.post("/questions/{question_id}/follow-up")
+def answer_follow_up(question_id: int, body: FollowUpAnswer, owner: Owner, request: Request) -> dict:
+    return request.app.state.answers.reply(owner, question_id, body.follow_up_id, body.text, body.input_mode)
+
+
 @router.post("/questions/{question_id}/judge")
 def judge_again(question_id: int, owner: Owner, request: Request) -> dict:
     """Judge an answer that was saved while the AI limit was used up."""

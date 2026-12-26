@@ -82,7 +82,21 @@ class FakeProvider:
                 "fixes": [{"original": "kind of", "better": "partly", "why": "Fake note: it sounds unsure."}],
                 "clearer_version": f"Fake clearer version. {facts['answer'].strip()}",
             },
-        }
+            **({"follow_up": ["Fake follow-up: what happens when that fails?", "Fake second follow-up: how would you notice the problem?"][facts["round"]] if verdict == "Partly clear" else ""}
+               if facts["follow_up"] else {}),
+        }  # fmt: skip
+
+    def _docs(self, facts: dict) -> dict:
+        questions = []
+        for i, pair in enumerate(facts["pairs"], start=1):
+            line = next(line for line in pair.docs.split("\n") if len(line.split()) >= 8)
+            questions.append({
+                "library_number": i, "text": f"The {pair.library} docs describe other ways to do what `{pair.code.path}` does. Why did you choose yours?",
+                "docs_quote": " ".join(line.split()[:14]), "path": pair.code.path, "start_line": pair.code.start,
+                "end_line": min(pair.code.start + 11, pair.code.end), "topic": f"{pair.library} docs choice",
+                "expected_points": ["What the docs say", "Why this choice fits the project"],
+            })  # fmt: skip
+        return {"questions": questions}
 
     def _report(self, facts: dict) -> dict:
         answers = facts["answers"]

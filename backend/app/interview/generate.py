@@ -51,6 +51,7 @@ number of the part it is about (at most 30 lines).
 - Do not give away the answer. Do not mention line numbers in the question.
 - topic: 2 to 5 words naming what is tested.
 - expected_points: 2 to 4 short facts or reasons a good answer covers, based only on the code shown.
+- live_page, if given, is text from the running app. Use it only to understand the project.
 - Use different files where possible. Do not repeat or rephrase the questions in already_asked."""
 
 COMMON_PROMPT = """

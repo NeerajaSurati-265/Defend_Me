@@ -59,9 +59,13 @@ How to check: `cd backend && uv run pytest`, `cd frontend && npm test && npm run
 - [x] 12 frontend tests: feedback, answer box, voice, chart, interview states
 - [ ] Not tested: a real microphone. Voice was checked in a browser with a simulated recogniser.
 
-## M7: Startup Grill
+## M7: Startup Grill (done)
 
-- [ ] Follow-ups, docs questions, live URL
+- [x] Up to 2 follow-ups at the High level when an answer is vague; feedback waits until they are answered
+- [x] Up to 2 docs questions at the High level, from a fixed list of 33 libraries, cached for 30 days
+- [x] Live app URL as optional context, with private addresses blocked, including after redirects
+- [x] Checked in a browser: a full High interview on a public repo, with real docs pages and the fake AI
+- [ ] Not tested: how good real follow-ups and docs questions are. That needs the real AI.
 
 ## M8: Launch
 

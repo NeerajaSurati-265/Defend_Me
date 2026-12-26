@@ -4,23 +4,27 @@ import json
 
 from ..db import Database, dumps, now
 from ..errors import NotFound
+from ..live.page import PageReader, read_live_page
 from .fetch import Fetcher
 from .map import build_map
 from .url import parse_repo_url
 
 
 class ProjectService:
-    def __init__(self, db: Database, fetch: Fetcher):
+    def __init__(self, db: Database, fetch: Fetcher, read_page: PageReader):
         self.db = db
         self.fetch = fetch
+        self.read_page = read_page
 
-    def open(self, owner: str, repo_url: str) -> dict:
+    def open(self, owner: str, repo_url: str, live_url: str = "") -> dict:
         repo = parse_repo_url(repo_url)
+        live = read_live_page(self.read_page, live_url)  # a blocked address stops here
         existing = self.db.one(
             "SELECT id, commit_sha FROM projects WHERE owner_id = ? AND repo_url = ?", owner, repo.url
         )
         fetched = self.fetch(repo, existing["commit_sha"] if existing else None)
         if fetched is None and existing:  # same commit, so the saved map is still right
+            self._save_live(owner, existing["id"], live)
             return self.get(owner, existing["id"])
         assert fetched is not None
 
@@ -40,7 +44,18 @@ class ProjectService:
             c.run("DELETE FROM project_files WHERE project_id = ?", row["id"])
             for rank, (path, content) in enumerate(texts.items()):
                 c.insert("project_files", project_id=row["id"], path=path, rank=rank, content=content)
+        self._save_live(owner, row["id"], live)
         return self.get(owner, row["id"])
+
+    def _save_live(self, owner: str, project_id: int, live: dict) -> None:
+        self.db.run(
+            "UPDATE projects SET live_url = ?, live_text = ?, live_note = ? WHERE id = ? AND owner_id = ?",
+            live["url"], live["text"], live["note"], project_id, owner,
+        )  # fmt: skip
+
+    def live_text(self, owner: str, project_id: int) -> str:
+        row = self.db.one("SELECT live_text FROM projects WHERE id = ? AND owner_id = ?", project_id, owner)
+        return row["live_text"] if row else ""
 
     def get(self, owner: str, project_id: int) -> dict:
         row = self.db.one("SELECT * FROM projects WHERE id = ? AND owner_id = ?", project_id, owner)
@@ -68,6 +83,8 @@ def _view(row: dict) -> dict:
         "repo_url": row["repo_url"],
         "name": row["repo_url"].removeprefix("https://github.com/"),
         "commit_sha": row["commit_sha"],
+        "live_url": row["live_url"],
+        "live_note": row["live_note"],
         "file_map": json.loads(row["file_map"]),
         "updated_at": row["updated_at"],
     }

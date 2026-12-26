@@ -8,11 +8,12 @@ router = APIRouter(prefix="/api/projects", tags=["projects"])
 
 class OpenProject(BaseModel):
     repo_url: str = Field(max_length=300)
+    live_url: str = Field(default="", max_length=500)
 
 
 @router.post("")
 def open_project(body: OpenProject, owner: Owner, request: Request) -> dict:
-    return request.app.state.projects.open(owner, body.repo_url)
+    return request.app.state.projects.open(owner, body.repo_url, body.live_url)
 
 
 @router.get("")

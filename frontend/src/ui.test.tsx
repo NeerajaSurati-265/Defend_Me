@@ -33,6 +33,7 @@ const judged: Answer = {
   question: "What does `add` do?",
   area: "Code knowledge",
   text: "It saves a note.",
+  follow_ups: [],
   status: "judged",
   verdict: "Partly clear",
   reason: "You missed the limit.",
@@ -56,6 +57,13 @@ describe("feedback", () => {
     const { container } = render(<Feedback answer={judged} />);
     expect(screen.getByText("Partly clear")).toBeTruthy();
     expect([...container.querySelectorAll(".code-line")].map((l) => l.getAttribute("data-line"))).toEqual(["7", "8"]);
+  });
+
+  test("a docs question links to the page and quotes it", () => {
+    const docs = { library: "Chroma", title: "Collections", url: "https://docs.trychroma.com/x", quote: "Two distances." };
+    render(<Feedback answer={{ ...judged, source: { ...judged.source!, type: "docs", docs } }} />);
+    expect(screen.getByRole("link", { name: "Chroma docs" }).getAttribute("href")).toBe(docs.url);
+    expect(screen.getByText("“Two distances.”")).toBeTruthy();
   });
 
   test("English is in its own region, after the technical feedback", () => {
@@ -158,7 +166,7 @@ describe("interview screen", () => {
     created_at: "2027-01-01",
     total: 10,
     verdicts: ["Clear"],
-    current: { id: 9, position: 2, kind: "code", text: "What does `add` do?", answer_text: null, answer_status: null },
+    current: { id: 9, position: 2, kind: "code", text: "What does `add` do?", answer_text: null, answer_status: null, follow_ups: [] },
   };
 
   function serve(routes: Record<string, unknown>) {
@@ -195,6 +203,27 @@ describe("interview screen", () => {
     expect(screen.getByText(/You can continue after/)).toBeTruthy();
     expect(screen.getByText("It saves a note.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Get feedback" })).toBeTruthy();
+  });
+
+  test("a follow-up hides the feedback until it is answered", async () => {
+    const asked = { id: 7, text: "What if the write fails?", answer_text: null };
+    const waiting = { ...judged, question_id: 9, position: 2, status: "follow_up", verdict: null, follow_ups: [asked] };
+    serve({
+      "/api/health": { mode: "real" },
+      "/api/sessions/3": { ...session, level: "high" },
+      "/api/sessions/questions/9/answer": waiting,
+      "/api/sessions/questions/9/follow-up": { ...judged, question_id: 9, position: 2, follow_ups: [{ ...asked, answer_text: "I retry." }] },
+    });
+    open("/interviews/3");
+    await userEvent.type(await screen.findByLabelText("Your answer"), "It saves a note.");
+    await userEvent.click(screen.getByRole("button", { name: "Submit answer" }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("What if the write fails?"));
+    expect(screen.queryByText("Recommended answer")).toBeNull();
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Your answer").value).toBe("");
+    await userEvent.type(screen.getByLabelText("Your answer"), "I retry.");
+    await userEvent.click(screen.getByRole("button", { name: "Submit answer" }));
+    expect(await screen.findByText("Recommended answer")).toBeTruthy();
+    expect(screen.getByText("I retry.")).toBeTruthy();
   });
 
   test("a missing interview shows a clear error", async () => {

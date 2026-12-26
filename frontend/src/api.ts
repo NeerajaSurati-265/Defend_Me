@@ -46,6 +46,8 @@ export interface ProjectSummary {
   repo_url: string;
   name: string;
   commit_sha: string;
+  live_url: string | null;
+  live_note: string | null;
   updated_at: string;
 }
 
@@ -83,18 +85,26 @@ export interface Session {
     text: string;
     answer_text: string | null;
     answer_status: string | null;
+    follow_ups: FollowUp[];
   } | null;
 }
 
 export type Verdict = "Clear" | "Partly clear" | "Gap";
 
 export interface CodeSource {
-  type: "code";
+  type: "code" | "docs";
+  docs?: { library: string; title: string; url: string; quote: string };
   path: string;
   start: number;
   end: number;
   url: string;
   snippet: string;
+}
+
+export interface FollowUp {
+  id: number;
+  text: string;
+  answer_text: string | null;
 }
 
 export interface Clarity {
@@ -111,7 +121,8 @@ export interface Answer {
   question: string;
   area: string;
   text: string;
-  status: "pending" | "judging" | "judged";
+  follow_ups: FollowUp[];
+  status: "pending" | "judging" | "follow_up" | "judged";
   verdict: Verdict | null;
   reason: string | null;
   recommended_answer: string | null;

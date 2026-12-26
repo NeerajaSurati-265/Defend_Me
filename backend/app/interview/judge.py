@@ -9,6 +9,7 @@ from ..llm.base import LLMRequest
 from ..llm.client import LLMClient
 from ..repo.mask import mask
 from .clarity import Clarity, check_clarity, clarity_prompt
+from .follow_ups import conversation, said
 from .levels import LEVELS, ROLES
 
 Verdict = Literal["Clear", "Partly clear", "Gap"]
@@ -24,9 +25,18 @@ class Judgement(BaseModel):
     clarity: Clarity
 
 
+class GrillJudgement(Judgement):
+    follow_up: str
+
+
+FOLLOW_UP = """
+- follow_up: if the verdict is "Partly clear" because something was vague or missing, one short question (one \
+sentence) that pushes on exactly that part, as a tough but polite interviewer would. Never rude, never about the \
+person, and never give away the answer. Do not repeat a question already asked. Otherwise an empty string."""
+
 PROMPT = """
 You are a fair interviewer judging one answer from a student interviewing for a {role} internship, level {level}.
-Judge only the technical content, against expected_points and the code.
+Judge only the technical content, against expected_points, the code, and official_docs if given.
 - covered_points: numbers of the expected points the answer covers, in any wording. A different but correct \
 point also counts in the student's favour.
 - verdict: "Clear" = correct and covers most of what matters. "Partly clear" = right direction, but vague, \
@@ -41,35 +51,43 @@ experience is needed and the student gave none, write what they should describe,
 
 def judge(
     llm: LLMClient, *, question: dict, source: dict | None, points: list[str], answer: str, input_mode: str,
-    role: str, level: str, session_id: int,
+    role: str, level: str, session_id: int, follow_ups: list[dict], may_follow_up: bool,
 ) -> dict:  # fmt: skip
+    everything = said(answer, follow_ups)
     data = {
         "question": question["text"],
         "expected_points": "\n".join(f"{i}. {point}" for i, point in enumerate(points, start=1)),
-        "student_answer": mask(answer),
+        "student_answer": mask(conversation(answer, follow_ups)),
     }
     if source:
         data["code"] = f"{source['path']}, from line {source['start']}\n{source['snippet']}"
+    if source and "docs" in source:
+        data["official_docs"] = f"{source['docs']['title']}\n{source['docs']['quote']}"
+    shape = GrillJudgement if may_follow_up else Judgement
     result = llm.ask(
         LLMRequest(
             purpose="judge",
-            system=PROMPT.format(role=ROLES[role], level=LEVELS[level]) + clarity_prompt(input_mode),
+            system=PROMPT.format(role=ROLES[role], level=LEVELS[level]) 
+            + clarity_prompt(input_mode)
+            + (FOLLOW_UP if may_follow_up else ""),
             data=data,
-            reply=Judgement,
+            reply=shape,
             max_output_tokens=2_300,
             shrinkable=("code",) if source else (),
-            facts={"answer": answer, "points": points, "question": question["text"]},
+            facts={"answer": everything, "points": points, "question": question["text"], "follow_up": may_follow_up,
+                   "round": len(follow_ups)},
         ),
-        Judgement,
+        shape,
         session_id,
         MAX_WAIT,
     )
-    evidence = "\n".join([*data.values(), answer])
+    evidence = "\n".join([*data.values(), everything])
     return {
         "verdict": checked_verdict(result, len(points)),
         "reason": result.reason.strip(),
         "recommended_answer": supported(result.recommended_answer, evidence) or NO_ANSWER,
-        "clarity": check_clarity(result.clarity, answer, supported),
+        "clarity": check_clarity(result.clarity, everything, supported),
+        "follow_up": result.follow_up.strip() if isinstance(result, GrillJudgement) else "",
     }
 
 

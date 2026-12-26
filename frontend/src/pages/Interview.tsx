@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { call, LEVELS, ROLES, type Answer, type Session } from "../api";
 import { AnswerBox } from "../components/AnswerBox";
-import { Feedback } from "../components/Feedback";
+import { Feedback, FollowUps } from "../components/Feedback";
 import { clock } from "../components/format";
 import { Rich } from "../components/Rich";
 import { Problem, Working } from "../components/States";
@@ -95,7 +95,10 @@ function Questions({ session, reload }: { session: Session; reload: () => void }
   const heading = useRef<HTMLHeadingElement>(null);
   const current = session.current;
   const showing = result?.status === "judged" ? result : null;
-  const shownId = showing ? `done-${showing.question_id}` : `ask-${current?.id}`;
+  // The answer just sent is newer than the loaded interview.
+  const followUps = (current && result?.question_id === current.id ? result : current)?.follow_ups ?? [];
+  const open = followUps.find((item) => item.answer_text === null);
+  const shownId = showing ? `done-${showing.question_id}` : `ask-${current?.id}-${open?.id ?? 0}`;
 
   const first = useRef(true);
   useEffect(() => {
@@ -151,6 +154,37 @@ function Questions({ session, reload }: { session: Session; reload: () => void }
     );
   }
 
+  if (open) {
+    return (
+      <>
+        <Progress session={session} position={current.position} />
+        <div className="stack">
+          <p className="soft small">
+            Follow-up {followUps.length} to “<Rich text={current.text} />”
+          </p>
+          <h1 ref={heading} tabIndex={-1} className="question">
+            <Rich text={open.text} />
+          </h1>
+        </div>
+        <AnswerBox
+          key={`f${open.id}`}
+          questionId={`f${open.id}`}
+          busy={busy}
+          onSubmit={(text, input_mode) =>
+            send(`/sessions/questions/${current.id}/follow-up`, { follow_up_id: open.id, text, input_mode })
+          }
+        />
+        <details className="small">
+          <summary>What you said so far</summary>
+          <p className="prewrap soft">{current.answer_text ?? result?.text}</p>
+          <FollowUps items={followUps} />
+        </details>
+        {busy && <Working>Reading your answer. Your answer is saved.</Working>}
+        {error && <Problem message={error} />}
+      </>
+    );
+  }
+
   const savedText = current.answer_text ?? (result?.question_id === current.id ? result.text : null);
   return (
     <>
@@ -162,6 +196,7 @@ function Questions({ session, reload }: { session: Session; reload: () => void }
         <div className="stack">
           <h2>Your saved answer</h2>
           <p className="prewrap">{savedText}</p>
+          <FollowUps items={followUps} />
           {!busy && (
             <div className="notice" role="status">
               <p>{result?.error ?? "This answer is saved but has no feedback yet."}</p>

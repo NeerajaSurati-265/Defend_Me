@@ -24,7 +24,7 @@ def similarity(a: str, b: str) -> float:
     return len(left & right) / len(left | right)
 
 
-def _same_text(a: str, b: str) -> bool:
+def same_text(a: str, b: str) -> bool:
     names_a, names_b = (set(re.findall(r"`([^`]+)`", text.lower())) for text in (a, b))
     if names_a and names_b and names_a != names_b:
         return False  # the same question about different code is a different question
@@ -49,7 +49,7 @@ class RepeatChecker:
 
     def is_repeat(self, question: Question) -> bool:
         return any(
-            _same_text(question.text, text)
+            same_text(question.text, text)
             or (same_place(question.source_ref, source) and similarity(question.topic, topic) >= SAME_TOPIC)
             for text, topic, source in self._asked
         )
@@ -60,6 +60,9 @@ class RepeatChecker:
     def times_asked(self, path: str, start: int, end: int) -> int:
         place = {"path": path, "start": start, "end": end}
         return sum(same_place(place, source) for _, _, source in self._asked)
+
+    def times_docs_used(self, url: str) -> int:
+        return sum(bool(source) and source.get("docs", {}).get("url") == url for _, _, source in self._asked)
 
     def short_list(self, limit: int = 25) -> list[str]:
         """The newest questions, shortened, for the model to avoid."""

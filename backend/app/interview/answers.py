@@ -7,6 +7,7 @@ from ..errors import NotFound, UserError
 from ..llm.base import LimitReached, LLMError
 from ..llm.client import LLMClient
 from ..memory.gaps import record_verdict
+from .follow_ups import MAX_FOLLOW_UPS, attach, usable_follow_up
 from .judge import judge
 
 MAX_ANSWER_CHARS = 5_000
@@ -21,11 +22,7 @@ class AnswerService:
 
     def submit(self, owner: str, question_id: int, text: str, input_mode: str) -> dict:
         question = self._question(owner, question_id)
-        text = text.strip()
-        if not text:
-            raise UserError("Write or say an answer first. \"I don't know\" is a fine answer too.")
-        if len(text) > MAX_ANSWER_CHARS:
-            raise UserError(f"Keep your answer under {MAX_ANSWER_CHARS} characters. In an interview, shorter is better.")
+        text = _checked(text)
         if question["answer_id"] is None:
             if question["session_status"] != "active" or question["position"] != self._current(question["session_id"]):
                 raise UserError("This is not the current question. Reload the page to continue.", 409)
@@ -38,6 +35,21 @@ class AnswerService:
                 pass  # a double click; the first answer counts
         return self.judge(owner, question_id)
 
+    def reply(self, owner: str, question_id: int, follow_up_id: int, text: str, input_mode: str) -> dict:
+        """Answer a follow-up. Safe to call twice: the first answer counts."""
+        question = self._question(owner, question_id)
+        text = _checked(text)
+        if not any(f["id"] == follow_up_id for f in question["follow_ups"]):
+            raise NotFound("This follow-up question")
+        with self.db.transaction() as c:
+            saved = c.run(
+                "UPDATE follow_ups SET answer_text = ?, input_mode = ? WHERE id = ? AND answer_text IS NULL",
+                text, input_mode, follow_up_id,
+            )  # fmt: skip
+            if saved:
+                c.run("UPDATE answers SET status = 'pending' WHERE id = ? AND status = 'follow_up'", question["answer_id"])
+        return self.judge(owner, question_id)
+
     def judge(self, owner: str, question_id: int) -> dict:
         """Judge a saved answer. Safe to call again: a judged answer is returned as it is."""
         row = self._question(owner, question_id)
@@ -46,10 +58,14 @@ class AnswerService:
         claimed = self.db.run("UPDATE answers SET status = 'judging' WHERE id = ? AND status = 'pending'", row["answer_id"])
         if not claimed:
             return self.view(owner, question_id)
+        follow_ups = row["follow_ups"]
+        may_follow_up = row["level"] == "high" and len(follow_ups) < MAX_FOLLOW_UPS
+        voice = "voice" in (row["input_mode"], *(f["input_mode"] for f in follow_ups))
         try:
             result = judge(
                 self.llm, question=row, source=json.loads(row["source_ref"]), points=json.loads(row["expected_points"]),
-                answer=row["answer_text"], input_mode=row["input_mode"], role=row["role"], level=row["level"], session_id=row["session_id"],
+                answer=row["answer_text"], input_mode="voice" if voice else "typed", role=row["role"], level=row["level"],
+                session_id=row["session_id"], follow_ups=follow_ups, may_follow_up=may_follow_up,
             )  # fmt: skip
         except LLMError as error:
             self._release(row["answer_id"])
@@ -58,8 +74,20 @@ class AnswerService:
         except BaseException:
             self._release(row["answer_id"])
             raise
-        self._save(row, result)
+        # Only a vague answer gets a follow-up. "I don't know" is already a clear gap.
+        if result["verdict"] == "Partly clear" and usable_follow_up(result["follow_up"], row["text"], follow_ups):
+            self._ask_more(row, result["follow_up"])
+        else:
+            self._save(row, result)
         return self.view(owner, question_id)
+
+    def _ask_more(self, row: dict, text: str) -> None:
+        """The verdict is not shown yet, because it would give away what is missing."""
+        with self.db.transaction() as c:
+            c.insert(
+                "follow_ups", question_id=row["id"], position=len(row["follow_ups"]) + 1, text=text, created_at=now()
+            )
+            c.run("UPDATE answers SET status = 'follow_up' WHERE id = ?", row["answer_id"])
 
     def _save(self, row: dict, result: dict) -> None:
         with self.db.transaction() as c:
@@ -102,10 +130,19 @@ class AnswerService:
         )  # fmt: skip
         if not row:
             raise NotFound("This question")
-        return row
+        return attach(self.db, [row])[0]
 
     def view(self, owner: str, question_id: int) -> dict:
         return answer_view(self._question(owner, question_id))
+
+
+def _checked(text: str) -> str:
+    text = text.strip()
+    if not text:
+        raise UserError("Write or say an answer first. \"I don't know\" is a fine answer too.")
+    if len(text) > MAX_ANSWER_CHARS:
+        raise UserError(f"Keep your answer under {MAX_ANSWER_CHARS} characters. In an interview, shorter is better.")
+    return text
 
 
 def answer_view(row: dict) -> dict:
@@ -119,6 +156,7 @@ def answer_view(row: dict) -> dict:
         "area": row["area"],
         "topic": row["topic"] if judged else None,
         "text": row["answer_text"],
+        "follow_ups": [{k: f[k] for k in ("id", "text", "answer_text")} for f in row["follow_ups"]],
         "status": row["answer_status"],
         "verdict": row["verdict"] if judged else None,
         "reason": row["reason"] if judged else None,

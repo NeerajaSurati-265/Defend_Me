@@ -9,7 +9,9 @@ from ..llm.base import LimitReached
 from ..llm.client import LLMClient
 from ..memory.gaps import GapService
 from ..repo.service import ProjectService
+from .follow_ups import attach
 from .common import WALKTHROUGH, common_bank
+from ..docs_source.questions import DocsService, docs_questions
 from .generate import QuestionMaker
 from .levels import COMMON_QUESTIONS, QUESTIONS_PER_INTERVIEW
 from .question import Question
@@ -21,14 +23,16 @@ from .templates import template_common, template_questions
 log = logging.getLogger("defend_it")
 
 MAX_GENERATE_CALLS = 3
+MAX_DOCS = 2
 
 
 class SessionService:
-    def __init__(self, db: Database, llm: LLMClient, projects: ProjectService, gaps: GapService):
+    def __init__(self, db: Database, llm: LLMClient, projects: ProjectService, gaps: GapService, docs: DocsService):
         self.db = db
         self.llm = llm
         self.projects = projects
         self.gaps = gaps
+        self.docs = docs
         # Preparing runs in this process. If the app stopped halfway, let the user try again.
         db.run(
             """UPDATE sessions SET status = 'failed', error = 'The app stopped while writing questions. Try again.'
@@ -74,6 +78,7 @@ class SessionService:
     def _prepare(self, owner: str, session_id: int) -> None:
         session = self.row(owner, session_id)
         project = self.projects.get(owner, session["project_id"])
+        project["live_text"] = self.projects.live_text(owner, project["id"])
         maker = QuestionMaker(
             self.llm, self.projects.files(owner, project["id"]), project["repo_url"], project["commit_sha"], session_id
         )
@@ -86,6 +91,10 @@ class SessionService:
         bullets = json.loads(session["resume_bullets"])
         checks, resume = check_resume(maker, bullets, session["role"], session["level"], checker) if bullets else ([], [])
         special = [*gaps, *resume]
+        if session["level"] == "high":
+            # Leave room for at least one new code question.
+            room = QUESTIONS_PER_INTERVIEW - COMMON_QUESTIONS - len(special) - 1
+            special += docs_questions(maker, self.docs, session["role"], checker, min(MAX_DOCS, room))
         code = self._from_code(
             session, project, maker, checker, QUESTIONS_PER_INTERVIEW - COMMON_QUESTIONS - len(special)
         )
@@ -157,7 +166,7 @@ class SessionService:
         for _ in range(MAX_GENERATE_CALLS):
             if ready >= needed:
                 return
-            new = maker.code_questions(role, level, checker)
+            new = maker.code_questions(role, level, checker, project["live_text"])
             with self.db.transaction() as c:
                 for question in new:
                     c.insert(
@@ -186,6 +195,14 @@ class SessionService:
                WHERE p.id = ? AND p.owner_id = ? AND q.topic <> ? ORDER BY a.id""",
             project_id, owner, WALKTHROUGH.topic,
         )  # fmt: skip
+        rows += self.db.all(
+            """SELECT f.text, q.topic, NULL AS source_ref FROM follow_ups f
+               JOIN questions q ON q.id = f.question_id
+               JOIN sessions s ON s.id = q.session_id
+               JOIN projects p ON p.id = s.project_id
+               WHERE p.id = ? AND p.owner_id = ? AND f.answer_text IS NOT NULL ORDER BY f.id""",
+            project_id, owner,
+        )  # fmt: skip
         return [row | {"source_ref": json.loads(row["source_ref"] or "null")} for row in rows]
 
     def row(self, owner: str, session_id: int) -> dict:
@@ -207,6 +224,8 @@ class SessionService:
             session_id,
         )
         current = next((q for q in rows if q["answer_status"] != "judged"), None)
+        if current:
+            current = attach(self.db, [current])[0]
         return {
             "id": row["id"],
             "project_id": row["project_id"],

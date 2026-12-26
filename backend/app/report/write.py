@@ -4,6 +4,7 @@ import re
 
 from pydantic import BaseModel
 
+from ..interview.follow_ups import said
 from ..interview.judge import sentences, supported
 from ..interview.levels import LEVELS, ROLES
 from ..llm.base import LLMRequest
@@ -61,7 +62,7 @@ question_number is the number at the start of each answer."""
 def write_report(llm: LLMClient, session: dict, answers: list[dict], risks: list[dict]) -> dict:
     text = "\n\n".join(
         f"{a['position']}. [{a['verdict']}] Area: {a['area']}\nQuestion: {a['question'][:300]}\n"
-        f"Answer: {mask(a['text'])[:500]}\nReason for the verdict: {a['reason'][:250]}\n{_how_it_was_said(a['clarity'])}"
+        f"Answer: {mask(_said(a))[:500]}\nReason for the verdict: {a['reason'][:250]}\n{_how_it_was_said(a['clarity'])}"
         for a in answers
     )
     data = {"answers": text}
@@ -85,6 +86,10 @@ def write_report(llm: LLMClient, session: dict, answers: list[dict], risks: list
     return check_report(reply, answers, risks)
 
 
+def _said(answer: dict) -> str:
+    return said(answer["text"], answer.get("follow_ups", []))
+
+
 def _how_it_was_said(clarity: dict | None) -> str:
     if clarity is None:
         return "How it was said: too short to judge"
@@ -95,7 +100,7 @@ def _how_it_was_said(clarity: dict | None) -> str:
 
 def check_report(reply: ReportText, answers: list[dict], risks: list[dict] = []) -> dict:
     by_number = {a["position"]: a for a in answers}
-    evidence = "\n".join(f"{a['question']} {a['text']}" for a in answers)
+    evidence = "\n".join(f"{a['question']} {_said(a)}" for a in answers)
     return {
         "summary": honest(supported(reply.summary, evidence, most=3)) or plain_summary(answers),
         "did_well": _did_well(reply.did_well, by_number),
@@ -139,7 +144,7 @@ def _did_well(points: list[DidWell], by_number: dict[int, dict]) -> list[dict]:
     kept, used = [], set()
     for point in points:
         answer = by_number.get(point.question_number)
-        if answer and answer["verdict"] != "Gap" and point.question_number not in used and is_quote(point.quote, answer["text"]):
+        if answer and answer["verdict"] != "Gap" and point.question_number not in used and is_quote(point.quote, _said(answer)):
             used.add(point.question_number)
             kept.append({"position": point.question_number, "quote": point.quote.strip(" \"'“”"), "point": honest(point.point)})
     return kept[:MAX_POINTS]

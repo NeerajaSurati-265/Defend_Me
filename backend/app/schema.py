@@ -149,4 +149,29 @@ MIGRATIONS: list[list[str]] = [
             PRIMARY KEY (project_id, role, level)
         )""",
     ],
+    [
+        # High level only: up to 2 follow-ups that belong to one question.
+        """CREATE TABLE follow_ups (
+            id INTEGER PRIMARY KEY,
+            question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+            position INTEGER NOT NULL,
+            text TEXT NOT NULL,
+            answer_text TEXT,
+            input_mode TEXT,
+            created_at TEXT NOT NULL,
+            UNIQUE (question_id, position)
+        )""",
+    ],
+    [
+        "ALTER TABLE projects ADD COLUMN live_text TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE projects ADD COLUMN live_note TEXT",
+        # Public docs pages, the same for every owner.
+        """CREATE TABLE docs_pages (
+            url TEXT PRIMARY KEY,
+            library TEXT NOT NULL,
+            title TEXT NOT NULL,
+            text TEXT NOT NULL,
+            fetched_at TEXT NOT NULL
+        )""",
+    ],
 ]

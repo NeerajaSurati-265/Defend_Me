@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from .api import progress, projects, reports, sessions
 from .config import Limits, Settings, load_settings
 from .db import Database
+from .docs_source.questions import DocsService
 from .errors import UserError
 from .llm.base import LLMProvider
 from .growth.service import GrowthService
@@ -16,6 +17,8 @@ from .llm.client import LLMClient
 from .llm.fake import FakeProvider
 from .llm.limits import RateLimiter
 from .llm.openai_compat import OpenAICompatibleProvider
+from .live.fetch import fetch_page
+from .live.page import PageReader
 from .memory.daily import DailyService
 from .memory.gaps import GapService
 from .report.service import ReportService
@@ -28,6 +31,7 @@ def create_app(
     settings: Settings | None = None,
     provider: LLMProvider | None = None,
     fetch: Fetcher = fetch_repo,
+    read_page: PageReader = fetch_page,
 ) -> FastAPI:
     settings = settings or load_settings()
     app = FastAPI(title="Defend It", docs_url="/api/docs", openapi_url="/api/openapi.json")
@@ -39,9 +43,9 @@ def create_app(
         settings.max_request_tokens,
         model=settings.llm_model if settings.mode == "real" else "fake",
     )
-    app.state.projects = ProjectService(db, fetch)
+    app.state.projects = ProjectService(db, fetch, read_page)
     app.state.gaps = GapService(db)
-    app.state.sessions = SessionService(db, llm, app.state.projects, app.state.gaps)
+    app.state.sessions = SessionService(db, llm, app.state.projects, app.state.gaps, DocsService(db, read_page))
     app.state.answers = AnswerService(db, llm)
     app.state.daily = DailyService(db, app.state.gaps)
     app.state.growth = GrowthService(db, app.state.projects, app.state.gaps)

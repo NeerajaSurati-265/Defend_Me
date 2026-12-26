@@ -1,4 +1,4 @@
-import type { Answer, Clarity } from "../api";
+import type { Answer, Clarity, FollowUp } from "../api";
 import { CodeBlock } from "./CodeBlock";
 import { Rich } from "./Rich";
 import { VerdictMark } from "./VerdictMark";
@@ -16,6 +16,14 @@ export function Feedback({ answer, showAnswer = true }: { answer: Answer; showAn
       {answer.source && (
         <div className="feedback-part">
           <h3>Where this question came from</h3>
+          {answer.source.docs && (
+            <div className="docs-quote">
+              <p>“{answer.source.docs.quote}”</p>
+              <a className="small" href={answer.source.docs.url} target="_blank" rel="noreferrer">
+                {answer.source.docs.library} docs
+              </a>
+            </div>
+          )}
           <CodeBlock source={answer.source} />
         </div>
       )}
@@ -30,11 +38,26 @@ export function Feedback({ answer, showAnswer = true }: { answer: Answer; showAn
         <div className="feedback-part">
           <h3>What you said</h3>
           <p className="prewrap soft">{answer.text}</p>
+          <FollowUps items={answer.follow_ups} />
         </div>
       )}
       {answer.clarity && <English clarity={answer.clarity} />}
     </div>
   );
+}
+
+/** Follow-ups that were already answered. */
+export function FollowUps({ items }: { items: FollowUp[] }) {
+  return items
+    .filter((item) => item.answer_text !== null)
+    .map((item) => (
+      <div key={item.id} className="follow-up">
+        <p>
+          <Rich text={item.text} />
+        </p>
+        <p className="prewrap soft">{item.answer_text}</p>
+      </div>
+    ));
 }
 
 /** Set apart on purpose: this never changes the technical verdict. */
