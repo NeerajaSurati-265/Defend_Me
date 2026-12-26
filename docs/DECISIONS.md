@@ -65,3 +65,11 @@ Not used: an ORM (the SQL is small), a chart library (one simple line chart), a 
 - **"Clear" needs at least one expected point covered.** Otherwise plain code changes it to "Partly clear".
 - **Sentences with unknown numbers are removed** from recommended answers. A number must appear in my answer, the question or the code. This does not catch invented facts without numbers.
 - **The menu is hidden during an interview** to keep distractions away. "Leave and continue later" is always there.
+
+## M4
+
+- **Counts are saved before the AI is asked for explanations**, so a limit never hides my results.
+- **Checks on the AI's text:** a quote must appear word for word in that answer, a criticism must point to an answer that was not clear, and sentences with percentages or job predictions are removed. If something fails, plain text from the verdicts takes its place.
+- **"Improve first" always lists gaps before partly clear answers**, whatever order the AI used.
+- **PDF comes from the browser's print dialog.** No PDF library is needed.
+- **Token use is shown at the bottom of each report**, from the usage log.

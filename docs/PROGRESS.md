@@ -37,9 +37,11 @@ How to check: `cd backend && uv run pytest`, `cd frontend && npm test && npm run
 - [x] Interview and feedback screens, drafts kept on reload, Ctrl+Enter to submit
 - [x] Full fake-AI interview checked in a browser, including a reload midway
 
-## M4: Report
+## M4: Report (done)
 
-- [ ] Counts, explanations, history, print view
+- [x] Counts from plain code, explanations from one AI call, every quote and criticism checked
+- [x] Counts are saved even when the AI limit is reached; explanations can be written later
+- [x] Report, history and print view, checked in a browser and as a PDF
 
 ## M5: Memory
 
