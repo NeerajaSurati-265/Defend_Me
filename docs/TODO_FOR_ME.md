@@ -18,3 +18,9 @@
 - [ ] Open `backend/app/data/general_questions.json`. The questions are drafts written by an AI.
 - [ ] For each one, check that the question is useful and the explanation is right. Edit or replace weak ones, and keep the `id`.
 - [ ] Change `"reviewed": false` to `"reviewed": true` only for questions you have checked yourself.
+
+## Move my key out of `.env.example` (do this first)
+
+- [ ] A key was pasted into `.env.example`. Git tracks that file, so the next `git add .` or `git commit -a` would publish it. It is **not** in any commit so far.
+- [ ] Run `cp .env.example .env`, then `git checkout .env.example`. The key is now only in `.env`, which git ignores.
+- [ ] In `.env`, set `LLM_PROVIDER=openai_compatible` to turn on the real AI.
