@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    ports:
+      # This computer only. Do not change it until access codes are added.
+      - "127.0.0.1:8002:8002"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8002"
+      DATA_DIR: /data
+    volumes:
+      - history:/data
+    restart: unless-stopped
+
+volumes:
+  history:

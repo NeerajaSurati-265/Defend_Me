@@ -67,6 +67,14 @@ How to check: `cd backend && uv run pytest`, `cd frontend && npm test && npm run
 - [x] Checked in a browser: a full High interview on a public repo, with real docs pages and the fake AI
 - [ ] Not tested: how good real follow-ups and docs questions are. That needs the real AI.
 
-## M8: Launch
+## M8: Launch (prepared, not launched)
 
-- [ ] Docker, README, deploy steps, demo script, quality scripts
+- [x] One Docker image: built, started, health check, runs as a normal user, no `.env` inside, history kept after a restart
+- [x] README, deploy steps, demo script
+- [x] Quality scripts with blank label files
+- [x] Accessibility check on 6 pages, both themes, phone and laptop: text contrast, names, focus, no sideways scrolling, no motion when reduced motion is on
+- [x] The longest possible answers fit the AI's limit, in English, Hindi and symbols
+- [ ] Mine: labels, quality numbers, demo recording, 5 classmates (see `docs/TODO_FOR_ME.md`)
+- [ ] Not tested: the real AI. No real call was made while building.
+- [ ] Next, on my request: access codes, Render and Turso
+

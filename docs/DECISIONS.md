@@ -110,3 +110,11 @@ Not used: an ORM (the SQL is small), a chart library (one simple line chart), a 
 - **The live page is read once, when the repo is read.** At most 1,500 characters are kept, with keys and personal data hidden. Leaving the field empty removes it.
 - **Only ports 80 and 443 are allowed** for web pages.
 - **The web fetcher looks up the address itself, checks it, and connects to that exact address**, while still checking the certificate for the real name. No extra dependency was needed.
+
+## M8
+
+- **One image serves the screens and the API**, so there is one thing to run and no cross-site setup.
+- **Docker keeps its history in its own volume**, apart from the `data` folder used without Docker.
+- **The token vocabulary is stored in the image**, so counting works without internet.
+- **Very long answers are saved whole but shortened before they are sent:** about 5,000 characters of English fit. Without this, a long answer could never be judged and the interview would be stuck.
+- **The quality script refuses fake and sample data**, and never overwrites a file that has labels.

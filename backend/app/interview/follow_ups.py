@@ -3,10 +3,14 @@
 import json
 
 from ..db import Database
+from ..llm.tokens import shorten
+from ..repo.mask import mask
 from .repeats import same_text
 from .verify import usable_text
 
 MAX_FOLLOW_UPS = 2
+ANSWER_TOKENS = 1_300  # about 5,000 characters of English
+FOLLOW_UP_TOKENS = 500
 
 
 def attach(db: Database, rows: list[dict]) -> list[dict]:
@@ -31,10 +35,11 @@ def said(first_answer: str, follow_ups: list[dict]) -> str:
 
 
 def conversation(first_answer: str, follow_ups: list[dict]) -> str:
-    parts = [first_answer]
+    """What the AI sees: secrets hidden, and very long answers cut so that the request always fits."""
+    parts = [shorten(mask(first_answer), ANSWER_TOKENS)]
     for f in follow_ups:
         if f["answer_text"]:
-            parts.append(f"Interviewer: {f['text']}\nStudent: {f['answer_text']}")
+            parts.append(f"Interviewer: {f['text']}\nStudent: {shorten(mask(f['answer_text']), FOLLOW_UP_TOKENS)}")
     return "\n\n".join(parts)
 
 

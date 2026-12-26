@@ -24,3 +24,18 @@
 - [ ] A key was pasted into `.env.example`. Git tracks that file, so the next `git add .` or `git commit -a` would publish it. It is **not** in any commit so far.
 - [ ] Run `cp .env.example .env`, then `git checkout .env.example`. The key is now only in `.env`, which git ignores.
 - [ ] In `.env`, set `LLM_PROVIDER=openai_compatible` to turn on the real AI.
+
+## Use it and measure it
+
+- [ ] Finish interviews on 2 of my own repos with the real AI.
+- [ ] Follow `eval/README.md`: mark 40 questions, write and label 20 answers, check 5 reports.
+- [ ] Copy the real numbers into the README, including where it fails.
+- [ ] Try voice answers with a real microphone. Only a simulated one was tested.
+- [ ] Compare the tokens shown at the end of a report with the free daily limit, to see how many interviews fit in a day.
+
+## Launch
+
+- [ ] Push the commits to GitHub. Nothing was pushed.
+- [ ] Record the demo with `docs/DEMO.md`.
+- [ ] Ask 5 classmates to finish an interview on my computer and read their report.
+- [ ] Ask for the next step: access codes, Render and Turso. Only then put it online.

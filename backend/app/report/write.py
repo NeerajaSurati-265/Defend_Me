@@ -9,6 +9,7 @@ from ..interview.judge import sentences, supported
 from ..interview.levels import LEVELS, ROLES
 from ..llm.base import LLMRequest
 from ..llm.client import LLMClient
+from ..llm.tokens import shorten
 from ..repo.mask import mask
 
 MAX_WAIT = 65
@@ -62,7 +63,7 @@ question_number is the number at the start of each answer."""
 def write_report(llm: LLMClient, session: dict, answers: list[dict], risks: list[dict]) -> dict:
     text = "\n\n".join(
         f"{a['position']}. [{a['verdict']}] Area: {a['area']}\nQuestion: {a['question'][:300]}\n"
-        f"Answer: {mask(_said(a))[:500]}\nReason for the verdict: {a['reason'][:250]}\n{_how_it_was_said(a['clarity'])}"
+        f"Answer: {shorten(mask(_said(a))[:500], 160)}\nReason for the verdict: {a['reason'][:250]}\n{_how_it_was_said(a['clarity'])}"
         for a in answers
     )
     data = {"answers": text}

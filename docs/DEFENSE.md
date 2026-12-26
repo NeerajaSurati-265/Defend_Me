@@ -140,3 +140,20 @@ The main design decisions for each milestone, the alternatives, and 3 interview 
 3. How do you choose which part of a long docs page to send, and when does that choice go wrong?
 
 *My answers:*
+
+## M8: Launch
+
+**Decisions**
+
+1. One Docker image for the screens and the API. *Alternative:* host them separately.
+2. Label the quality tests by hand before seeing the app's verdict. *Alternative:* let another AI model grade it.
+3. Keep SQLite for now, with all database code in one file. *Alternative:* start with a hosted database.
+4. Not online until there are access codes. *Alternative:* launch open and add limits later.
+
+**Questions**
+
+1. Why label your 20 answers before looking at the app's verdicts?
+2. Ten classmates use this at the same time on Groq's free plan. What breaks first, and what do they see?
+3. What has to change to move from SQLite to a hosted database, and what might surprise you?
+
+*My answers:*

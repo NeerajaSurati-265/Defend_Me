@@ -7,7 +7,6 @@ from pydantic import BaseModel
 
 from ..llm.base import LLMRequest
 from ..llm.client import LLMClient
-from ..repo.mask import mask
 from .clarity import Clarity, check_clarity, clarity_prompt
 from .follow_ups import conversation, said
 from .levels import LEVELS, ROLES
@@ -57,7 +56,7 @@ def judge(
     data = {
         "question": question["text"],
         "expected_points": "\n".join(f"{i}. {point}" for i, point in enumerate(points, start=1)),
-        "student_answer": mask(conversation(answer, follow_ups)),
+        "student_answer": conversation(answer, follow_ups),
     }
     if source:
         data["code"] = f"{source['path']}, from line {source['start']}\n{source['snippet']}"
