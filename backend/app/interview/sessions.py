@@ -2,9 +2,8 @@
 
 import json
 import logging
-from datetime import UTC, datetime
 
-from ..db import Connection, Database, dumps, now
+from ..db import Connection, Database, dumps, iso, now
 from ..errors import NotFound, UserError
 from ..llm.base import LimitReached
 from ..llm.client import LLMClient
@@ -57,7 +56,7 @@ class SessionService:
         try:
             self._prepare(owner, session_id)
         except UserError as error:
-            retry_at = _iso(error.retry_at) if isinstance(error, LimitReached) else None
+            retry_at = iso(error.retry_at) if isinstance(error, LimitReached) else None
             self._fail(session_id, error.message, retry_at)
         except Exception:
             log.exception("Preparing session %s failed", session_id)
@@ -184,9 +183,13 @@ class SessionService:
 
     def view(self, owner: str, session_id: int) -> dict:
         row = self.row(owner, session_id)
-        questions = self.db.all(
-            "SELECT id, position, kind, text FROM questions WHERE session_id = ? ORDER BY position", session_id
+        rows = self.db.all(
+            """SELECT q.id, q.position, q.kind, q.text, a.text AS answer_text, a.status AS answer_status, a.verdict
+               FROM questions q LEFT JOIN answers a ON a.question_id = q.id
+               WHERE q.session_id = ? ORDER BY q.position""",
+            session_id,
         )
+        current = next((q for q in rows if q["answer_status"] != "judged"), None)
         return {
             "id": row["id"],
             "project_id": row["project_id"],
@@ -197,7 +200,10 @@ class SessionService:
             "error": row["error"],
             "retry_at": row["retry_at"],
             "created_at": row["created_at"],
-            "questions": questions,
+            "total": len(rows),
+            "verdicts": [q["verdict"] for q in rows if q["answer_status"] == "judged"],
+            # Only the current question is sent, so later ones can't be read early.
+            "current": current,
         }
 
 
@@ -208,6 +214,3 @@ def _insert_question(c: Connection, session_id: int, position: int, question: Qu
         expected_points=dumps(question.expected_points),
     )  # fmt: skip
 
-
-def _iso(seconds: float) -> str:
-    return datetime.fromtimestamp(seconds, UTC).isoformat(timespec="seconds")

@@ -57,3 +57,23 @@ class FakeProvider:
              "area": "Design decisions", "topic": f"choice number{start + i}", "expected_points": ["A choice", "A reason"]}
             for i in range(facts["count"])
         ]}  # fmt: skip
+
+    def _judge(self, facts: dict) -> dict:
+        """Longer answers get better verdicts. This only exists to exercise the screens."""
+        words = len(facts["answer"].split())
+        unsure = "don't know" in facts["answer"].lower() or "not sure" in facts["answer"].lower()
+        verdict = "Gap" if unsure or words < 6 else "Partly clear" if words < 20 else "Clear"
+        covered = {"Gap": 0, "Partly clear": 1, "Clear": len(facts["points"])}[verdict]
+        reasons = {
+            "Gap": "Fake verdict: your answer was very short or unsure.",
+            "Partly clear": "Fake verdict: your answer had some detail, but not much.",
+            "Clear": "Fake verdict: your answer was long enough.",
+        }
+        first = re.split(r"(?<=[.!?])\s", facts["answer"].strip())[0].rstrip(".")
+        return {
+            "covered_points": list(range(1, covered + 1)),
+            "verdict": verdict,
+            "reason": reasons[verdict],
+            "recommended_answer": f"This is a fake recommended answer. You began with: {first}. "
+            f"A full answer would also cover this: {facts['points'][-1].lower()}.",
+        }

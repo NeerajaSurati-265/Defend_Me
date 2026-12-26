@@ -9,6 +9,7 @@ from .config import Limits, Settings, load_settings
 from .db import Database
 from .errors import UserError
 from .llm.base import LLMProvider
+from .interview.answers import AnswerService
 from .interview.sessions import SessionService
 from .llm.client import LLMClient
 from .llm.fake import FakeProvider
@@ -35,6 +36,7 @@ def create_app(
     )
     app.state.projects = ProjectService(db, fetch)
     app.state.sessions = SessionService(db, llm, app.state.projects)
+    app.state.answers = AnswerService(db, llm)
 
     @app.exception_handler(UserError)
     def show_user_error(request: Request, error: UserError) -> JSONResponse:

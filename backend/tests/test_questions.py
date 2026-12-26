@@ -12,43 +12,40 @@ from app.interview.templates import template_questions
 from app.interview.verify import code_source, names_exist
 from app.llm.base import LimitReached, LLMReply
 
+from .helpers import start
 from .repos import COMMIT_B, DEMO, FAKE_KEY, LARGE
 
 
-def start(client, project, role="backend", level="medium", **extra):
-    body = {"project_id": project["id"], "role": role, "level": level, **extra}
-    response = client.post("/api/sessions", json=body)
-    assert response.status_code == 200, response.text
-    return client.get(f"/api/sessions/{response.json()['id']}").json()
+def rows(app, session):
+    return app.state.db.all("SELECT * FROM questions WHERE session_id = ? ORDER BY position", session["id"])
 
 
 def mark_answered(app, session):
     """Save an answer to every question without judging it."""
-    for question in session["questions"]:
+    for question in rows(app, session):
         app.state.db.insert(
             "answers", question_id=question["id"], text="x", input_mode="typed", status="pending", created_at="now"
         )
 
 
-def texts(session):
-    return [q["text"] for q in session["questions"]]
+def texts(app, session):
+    return [q["text"] for q in rows(app, session)]
 
 
 @pytest.mark.parametrize("role", ROLES)
 @pytest.mark.parametrize("level", LEVELS)
-def test_interview_has_ten_questions(client, project, role, level):
+def test_interview_has_ten_questions(app, client, project, role, level):
     session = start(client, project, role, level)
     assert session["status"] == "active", session["error"]
-    assert len(session["questions"]) == 10
-    assert [q["kind"] for q in session["questions"]] == ["common"] * 3 + ["code"] * 7
-    assert session["questions"][0]["text"] == "Walk me through this project."
-    assert len(set(texts(session))) == 10
+    assert session["total"] == 10
+    assert [q["kind"] for q in rows(app, session)] == ["common"] * 3 + ["code"] * 7
+    assert session["current"]["text"] == "Walk me through this project."
+    assert len(set(texts(app, session))) == 10
 
 
 def test_every_project_question_points_to_real_lines(app, client, project):
     session = start(client, project)
-    rows = app.state.db.all("SELECT * FROM questions WHERE session_id = ? AND kind = 'code'", session["id"])
-    for row in rows:
+    for row in rows(app, session)[3:]:
         source = json.loads(row["source_ref"])
         lines = DEMO[source["path"]].split("\n")[source["start"] - 1 : source["end"]]
         if FAKE_KEY not in "\n".join(lines):
@@ -56,8 +53,11 @@ def test_every_project_question_points_to_real_lines(app, client, project):
         assert source["url"].startswith("https://github.com/demo/notes/blob/" + "a" * 40)
 
 
-def test_answers_and_sources_are_not_shown_before_answering(client, project):
-    raw = json.dumps(start(client, project))
+def test_answers_and_sources_are_not_shown_before_answering(app, client, project):
+    session = start(client, project)
+    raw = json.dumps(session)
+    assert session["current"]["position"] == 1
+    assert texts(app, session)[1] not in raw  # later questions stay hidden too
     for hidden in ("expected_points", "source_ref", "snippet", "recommended"):
         assert hidden not in raw
 
@@ -69,9 +69,9 @@ def test_no_question_repeats_across_interviews_roles_and_levels(app, client, pro
         if session["status"] == "failed":  # this tiny repo runs out of code before 15 interviews
             assert "too little code" in session["error"]
             break
-        assert session["questions"][0]["text"] == WALKTHROUGH.text
-        seen += texts(session)[1:]
-        common += texts(session)[1:3]
+        assert session["current"]["text"] == WALKTHROUGH.text
+        seen += texts(app, session)[1:]
+        common += texts(app, session)[1:3]
         mark_answered(app, session)
     assert i >= 3
     assert len(seen) == len(set(seen))
@@ -85,7 +85,7 @@ def test_common_questions_are_made_when_the_bank_is_empty(app, client, github):
     for _ in range(12):  # the bank has 20 questions, which is enough for 10 interviews
         session = start(client, project)
         assert session["status"] == "active", session["error"]
-        seen += texts(session)[1:]
+        seen += texts(app, session)[1:]
         mark_answered(app, session)
     assert len(seen) == len(set(seen)) == 108
 
@@ -191,7 +191,7 @@ def test_templates_fill_the_gap_when_the_ai_gives_nothing_useful(app, client, pr
 
     app.state.sessions.llm.provider = Useless()
     session = start(client, project)
-    assert len(session["questions"]) == 10
+    assert session["total"] == 10
 
 
 def test_templates_point_to_the_function():
@@ -215,7 +215,7 @@ def test_limit_while_preparing_is_explained_and_can_be_continued(app, client, pr
     session = start(client, project)
     assert session["status"] == "failed" and session["retry_at"].startswith("2027-01-15")
     assert client.post(f"/api/sessions/{session['id']}/prepare").status_code == 200
-    assert len(client.get(f"/api/sessions/{session['id']}").json()["questions"]) == 10
+    assert client.get(f"/api/sessions/{session['id']}").json()["total"] == 10
     assert len(calls) == 3  # the first call's questions were kept
     assert client.post(f"/api/sessions/{session['id']}/prepare").status_code == 409
 

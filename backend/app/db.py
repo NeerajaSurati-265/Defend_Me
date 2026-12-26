@@ -23,6 +23,10 @@ def now() -> str:
     return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
+def iso(seconds: float) -> str:
+    return datetime.fromtimestamp(seconds, UTC).isoformat(timespec="seconds")
+
+
 def dumps(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False)
 

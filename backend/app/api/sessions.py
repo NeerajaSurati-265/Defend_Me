@@ -1,5 +1,7 @@
+from typing import Literal
+
 from fastapi import APIRouter, BackgroundTasks, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..interview.levels import Level, Role
 from .owner import Owner
@@ -32,3 +34,19 @@ def prepare_again(session_id: int, owner: Owner, request: Request, background: B
 @router.get("/{session_id}")
 def get_session(session_id: int, owner: Owner, request: Request) -> dict:
     return request.app.state.sessions.view(owner, session_id)
+
+
+class NewAnswer(BaseModel):
+    text: str = Field(max_length=20_000)
+    input_mode: Literal["typed", "voice"] = "typed"
+
+
+@router.post("/questions/{question_id}/answer")
+def answer_question(question_id: int, body: NewAnswer, owner: Owner, request: Request) -> dict:
+    return request.app.state.answers.submit(owner, question_id, body.text, body.input_mode)
+
+
+@router.post("/questions/{question_id}/judge")
+def judge_again(question_id: int, owner: Owner, request: Request) -> dict:
+    """Judge an answer that was saved while the AI limit was used up."""
+    return request.app.state.answers.judge(owner, question_id)
