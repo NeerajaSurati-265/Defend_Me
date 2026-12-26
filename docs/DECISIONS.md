@@ -42,3 +42,17 @@ Not used: an ORM (the SQL is small), a chart library (one simple line chart), a 
 - **`migrations` folders are skipped** because they are usually generated.
 - **Masking finds common shapes** of keys, emails and phone numbers, and values with names such as `password`. It cannot recognise people's names or postal addresses.
 - **The setup screen has two steps:** choose the repo, then choose the interview on the project page. The file map is visible before starting.
+
+## M2
+
+- **The cap is 7,000 tokens per request**, not 8,000. It covers the prompt, the schema, reasoning and the longest possible answer. Groq's docs do not say whether reasoning counts towards the output maximum, so it is assumed to.
+- **`tiktoken` with the `o200k_base` vocabulary** does the counting, because GPT-OSS uses that family. It downloads its vocabulary once. If that fails, a deliberately high guess is used. Other models count differently, and the 1,000-token margin covers that.
+- **Limits are a log in the database**, so a restart does not forget what was already used. The daily window is the last 24 hours, which is stricter than a calendar day.
+- **Data blocks end with a random mark**, so text in a repo cannot pretend to close its block and add instructions.
+- **READMEs are never used for questions.** They are claims about the code, not the code, and are the easiest place for tricks.
+- **What counts as a repeat:** very similar meaningful words, or overlapping lines with a similar topic. Questions that name different code in backticks are different. This is plain code and can miss a clever rewording.
+- **Only answered questions count as asked.** A question in an interview I left can appear again.
+- **Unused questions** are saved per commit, role and level. If a limit stops the work halfway, finished calls are kept.
+- **Common questions are hand-written:** 14 shared and 6 per role. When a project has used them all, the AI writes new ones.
+- **When the AI gives too few good questions**, templates built from real function names fill the gap.
+- **Preparing runs in the background** in the same process. If the app stops, the interview shows "Try again" after a restart. A job queue would be too much for one user.

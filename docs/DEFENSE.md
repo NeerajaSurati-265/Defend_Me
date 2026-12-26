@@ -35,3 +35,21 @@ The main design decisions for each milestone, the alternatives, and 3 interview 
 3. Your masking uses patterns. What kind of secret would get past it, and what would you do about that?
 
 *My answers:*
+
+## M2: Questions
+
+**Decisions**
+
+1. Plain code checks every AI question against real files and lines, and throws bad ones away. *Alternative:* ask a second AI call to check the first.
+2. Count tokens and book them in a log before sending. *Alternative:* send, and react only when the service answers "429 Too Many Requests".
+3. Send a few chosen pieces of code. *Alternatives:* send whole files, or search with embeddings.
+4. Find repeats by comparing words, places and topics. *Alternative:* compare embeddings, or trust the AI not to repeat itself.
+5. Use strict JSON schema, then check the JSON again anyway. *Alternative:* trust the service's guarantee.
+
+**Questions**
+
+1. The AI writes a great question about a function that does not exist. Follow it through your code. Where does it stop?
+2. Why do you count tokens yourself when the service already enforces its own limit?
+3. How do you choose which code to send, and what kind of project would that work badly for?
+
+*My answers:*

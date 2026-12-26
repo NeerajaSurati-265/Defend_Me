@@ -22,11 +22,13 @@ How to check: `cd backend && uv run pytest`, `cd frontend && npm test && npm run
 - [x] Project screens, checked in a browser at 390 and 1440 px in both themes
 - [x] Checked with a real public repo (pallets/itsdangerous)
 
-## M2: Questions
+## M2: Questions (done)
 
-- [ ] Real provider, token counting, limits, JSON validation
-- [ ] Common questions, generation, verification, no repeats
-- [ ] Setup form
+- [x] Real provider for any OpenAI-compatible API, tested with mocked responses only
+- [x] Token counting, 7,000-token cap per request, limiter, JSON checks and one repair
+- [x] Common questions per role, walkthrough always first
+- [x] Generation, verification, unused-question cache, no repeats, plain-code templates as a backup
+- [x] Setup form with role and level, background preparing with "continue later"
 
 ## M3: Interview
 
