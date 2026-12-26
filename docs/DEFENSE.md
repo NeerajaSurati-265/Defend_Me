@@ -18,3 +18,20 @@ The main design decisions for each milestone, the alternatives, and 3 interview 
 3. Your tests block network access. What problem does that prevent, and what does it stop you from testing?
 
 *My answers:*
+
+## M1: Repo
+
+**Decisions**
+
+1. Read GitHub's archive as a stream in memory. *Alternatives:* `git clone --depth 1`, or the GitHub API one file at a time.
+2. Check the URL against one strict pattern. *Alternative:* parse any URL and block bad ones.
+3. Mask secrets before saving, not only before sending to the AI. *Alternative:* save the original and mask later.
+4. Every query includes the owner, although there is only one today. *Alternative:* add owners when they are needed.
+
+**Questions**
+
+1. Someone pastes a repo that unpacks to 50 GB. What happens, step by step?
+2. Why is a list of allowed URLs safer than a list of blocked ones?
+3. Your masking uses patterns. What kind of secret would get past it, and what would you do about that?
+
+*My answers:*

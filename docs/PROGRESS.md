@@ -13,13 +13,14 @@ How to check: `cd backend && uv run pytest`, `cd frontend && npm test && npm run
 - [x] Health check and tests
 - [x] Design tokens, light and dark themes, app shell
 
-## M1: Repo
+## M1: Repo (done)
 
-- [ ] Strict GitHub URL validation
-- [ ] Limited, in-memory download
-- [ ] Filter and secret masking
-- [ ] File map, cached per commit, filtered by owner
-- [ ] Project screens
+- [x] Strict GitHub URL validation
+- [x] Limited, in-memory download
+- [x] Filter and secret masking
+- [x] File map, cached per commit, filtered by owner
+- [x] Project screens, checked in a browser at 390 and 1440 px in both themes
+- [x] Checked with a real public repo (pallets/itsdangerous)
 
 ## M2: Questions
 
